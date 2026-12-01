@@ -194,7 +194,7 @@
 Independent Researcher<br />
 <a
 href="https://www.linkedin.com/in/matheusbn/">linkedin.com/in/matheusbn</a></p>
-<p class="date">November 13, 2026</p>
+<p class="date">November 13, 2026 · revised December 1, 2026 (monthly update, <a href="#app:dec2026">Appendix A</a>)</p>
 <div class="abstract">
 <div class="abstract-title">Abstract</div>
 <p><strong>Context.</strong> Coding agents now write most of the
@@ -211,14 +211,13 @@ unaddressed, and what division of reading and decision between humans
 and agents best preserves software health in iterative, incremental
 development.</p>
 <p><strong>Method.</strong> We conduct a multivocal review of eleven
-approaches (snapshot: November 2026) and compare them on nine criteria,
+approaches (snapshot: November 2026, with a monthly update for December 2026) and compare them on nine criteria,
 including directory structure, verification, drift control, and the
 three debts of Storey’s model. We interpret the results through boundary object theory (Star and Griesemer, 1989; Carlile, 2002), building on a recent theoretical review of user stories (Sporsem et al., 2026).</p>
 <p><strong>Results.</strong> No reviewed technique maintains an explicit
 architecture model across features; cognitive debt is a blind spot of
 the market; and verification splits into two disconnected worlds, one
-checking that prose is clear and one checking that behaviour is
-correct.</p>
+checking that prose is clear and one checking that behaviour is correct. Practitioner reports from late 2026 add a further pattern: teams that ship at high volume turn each correction of an agent into a deterministic check rather than another line of instructions, and machine-checked proofs have begun to reach production code.</p>
 <p><strong>Proposal.</strong> We formulate the <strong>Bounded
 Delegation hypothesis</strong>: delegating implementation to agents is
 sustainable when, and only when, it is bounded on one side by
@@ -251,6 +250,7 @@ human–AI collaboration; software process; boundary objects; agile requirements
     <li><a href="#threats-to-validity">10. Threats to validity</a></li>
     <li><a href="#conclusion">11. Conclusion</a></li>
     <li><a href="#references">References</a></li>
+    <li><a href="#app:dec2026">A. Monthly update: December 2026</a></li>
   </ol>
 </nav>
 
@@ -766,8 +766,7 @@ Delegation hypothesis is contrasted.</p>
 evidence from conference talks</h2>
 <p>Much of the current thinking on agent-assisted development is first
 presented in conference talks and long-form interviews rather than in
-papers. We consulted published transcripts and summaries of nine of
-them. They are expert opinion and practice reports, not controlled
+papers. We consulted published transcripts and summaries of thirteen of them; the last four were added in the December 2026 update (<a href="#app:dec2026">Appendix A</a>). They are expert opinion and practice reports, not controlled
 evidence, and several speakers work for vendors of the tools they
 describe. Their value is that they report what experienced practitioners
 actually do, and where they disagree.</p>
@@ -901,6 +900,60 @@ testing and refactoring matter more; deterministic tools should be
 combined with LLMs</td>
 <td>Section 8.3</td>
 </tr>
+<tr class="odd">
+<td><a
+href="https://ai.engineer/code/2026/talks/lauren-tan">Tan, <em>All Code
+Is Slop (Except Mine)</em></a></td>
+<td>AI Engineer CODE, November 2026</td>
+<td>High agent throughput is a matter of trust
+earned by investing in the agent’s environment. Each correction of an
+agent should land in the most deterministic place available: codebase
+design first, then lint, types and tests, then runtime and formal
+verification, and prose rules last. Review shifts to videos,
+screenshots, statecharts, and verification results; the outer loop is
+automated only after the inner loop is reliable</td>
+<td>H1, H5; the feedback ring (Section 7.7);
+the evidence bound as something people can inspect</td>
+</tr>
+<tr class="even">
+<td><a
+href="https://newsletter.pragmaticengineer.com/p/how-anthropic-builds-software-in">Lesse,
+on how Anthropic builds software</a></td>
+<td>The Pragmatic Engineer podcast, November
+2026</td>
+<td>A rewrite was verified by shadowing the
+old service until responses matched, so engineers read only a fraction
+of the new code. A classifier scores the risk of every pull request and
+decides whether, and by how many people, it is reviewed. Planning and
+alignment changed least</td>
+<td>H1; review proportional to risk (Decision
+8); the old system as an executable oracle</td>
+</tr>
+<tr class="odd">
+<td><a
+href="https://ai.engineer/code/2026/talks/zach-lloyd">Lloyd,
+<em>Software Engineering Is Becoming Factory Engineering</em></a></td>
+<td>AI Engineer CODE, November 2026</td>
+<td>A software factory is a code-defined,
+closed-loop system for measuring and improving cloud coding agents:
+declared agents and triggers, recorded sessions, online evaluations
+scored by another agent, and replay benchmarks over the team’s own
+tasks. Human interactions per pull request is one of its metrics</td>
+<td>The feedback ring applied to the agent
+setup itself; H6</td>
+</tr>
+<tr class="even">
+<td><a
+href="https://ai.engineer/talks/VrpEyglYgeU-in-land-ai-agents-verifiers-are-king">Shaukat,
+<em>In the Land of AI Agents, the Verifiers Are King</em></a></td>
+<td>AI Engineer World’s Fair, 2026</td>
+<td>Verification must run inside the agent
+loop, not only at the pull request: guide with context and intended
+architecture, verify with layered deterministic and agentic checks, and
+repair. Review capacity must grow with generation capacity</td>
+<td>Finding 3 (two verification worlds);
+H4</td>
+</tr>
 </tbody>
 </table></div>
 <p>The talks converge on four points, each consistent with the
@@ -917,7 +970,7 @@ and Böckeler both treat what the agent reads as something to be
 designed, compacted, and isolated.</p></li>
 <li><p><strong>What is learned must be written back.</strong> Cherny’s
 practice of updating the shared instruction file at review time is a
-small, working instance of a feedback loop on knowledge.</p></li>
+small, working instance of a feedback loop on knowledge. Tan sharpens it: what is written back should be a check whenever it can be, and prose only when it cannot.</p></li>
 </ol>
 <p>They also disagree in two places that matter here. The first is the
 medium of the specification: Grove argues for durable prose
@@ -929,6 +982,48 @@ planning within six months is a warning that any prescribed step may be
 an artifact of current model limits. This is the main reason the model
 is stated as bounds that people own, not as steps that agents must
 follow.</p>
+<p>The talks added in December 2026 open a third disagreement, the one
+H1 tests: whether people still read generated code. Tan reports that
+most product code her team lands “no longer really requires deep human
+review”, and Lesse that engineers looked closely at about a fifth of a
+rewritten service. Both make the claim conditional on something else
+carrying the trust, a codebase and harness built over months in Tan’s
+case and an equivalence oracle in Lesse’s. Neither reports a controlled
+comparison: Tan’s revert rate of about half a percent across some 11,000
+pull requests a month has no stated baseline, and reverts miss defects
+fixed later by new pull requests. These reports are consistent with H1
+but do not test it.</p>
+<h4 id="where-a-correction-goes.">Where a correction goes.</h4>
+<p>Tan’s talk is the most detailed practitioner account so far of the
+feedback ring at work, and it is worth stating on its own terms. Her
+team treats the codebase as the agent’s largest input: workarounds and
+deprecated patterns are copied by the next agent, so cleaning old
+examples is part of improving future output, not only of paying debt.
+Corrections are placed in an inverted pyramid. Codebase design comes
+first (API design, architecture, refactoring); then lint rules, types,
+compilers, and tests; then runtime verification, in which the agent runs
+the application and inspects it through debugging tools, and formal
+verification, with TLA+ model checking of major user flows and Lean
+proofs for a virtualisation library; prose rules
+(<code>AGENTS.md</code>, skills) come last, for judgement that cannot be
+encoded. Three examples show the pattern. An error-prone framework API
+is banned from product code by a lint rule, so the problem is
+“categorically eliminated” instead of caught in review. Imports between
+two process directories are forbidden by a dependency-graph check, after
+an agent caused performance problems by crossing them. Almost all code
+comments are banned, because agents used them to justify workarounds and
+comments cannot be enforced; a lint error naming the root cause replaces
+them. Two further artifacts are aimed at people. A <em>feature map</em>
+lists every feature from the user’s point of view and gives humans and
+agents one vocabulary for the interface. Statecharts of user-visible
+behaviour are reviewed alongside videos and screenshots. Tan calls none
+of the techniques new; what changed is that agents make verification
+cheap enough to use widely, and she reports that most of her tokens, and
+about 70% of a colleague’s, now go to verification. She also says it
+took about six months of such work before her own throughput rose, and
+that automating the outer loop earlier would only have produced more
+slop. Her account is a single team’s, at a company that builds coding
+tools, and is reported here as practice, not evidence.</p>
 <h2 id="agile-requirements-engineering-and-boundary-objects">Agile
 requirements engineering and boundary objects</h2>
 <p>The problem this paper treats as new has a twenty-year precedent.
@@ -1110,7 +1205,13 @@ loaded into context. <em>Specs</em> hold each feature in three files:
 requirements in EARS notation (“WHEN … THE SYSTEM SHALL …”), a technical
 design, and tasks (<a
 href="https://dev.to/joseph_arriola/abriste-kiro-y-ahora-que-463f">DEV
-Community</a>).</p>
+Community</a>). After this snapshot, AWS added a shared <em>Kiro
+Crew</em>: long-running agents that a team shares, with common memory,
+skills, and schedules, where corrections made by one developer become
+skills for all (<a
+href="https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates">Amazon,
+2026</a>). It changes Kiro’s unit of knowledge from the feature and the
+project to the team, but the shared skills are prose (Section 7.7).</p>
 <pre><code>.kiro/
 |-- steering/
 |   |-- product.md  tech.md  structure.md
@@ -2009,6 +2110,28 @@ general properties that no list of cases implies. Non-functional
 requirements are the clearest gap. User stories handled them poorly
 (Behutiye et al., 2020), and end-to-end scenarios inherit that weakness
 unless the quality scenarios of layer 1 are turned into checks.</p>
+<p>Machine-checked proofs offer a way to state such general properties
+as evidence. In October 2026 Anthropic and Theorem reported that Claude
+wrote about 180 million lines of Rocq proof showing that 239 fuzzing
+entry points of 123 open-source libraries cannot crash on any input up
+to 64 MB, checked at the level of compiled RISC-V code, and found
+hundreds of bugs on the way (<a
+href="https://www.anthropic.com/research/formal-verification">Anthropic,
+2026</a>). At re:Invent 2026, AWS announced Project C2, which combines
+agents with automated reasoning and reports more than 800 bugs across 22
+open-source projects (<a
+href="https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates">Amazon,
+2026</a>); both are vendor reports. A proof fits layer 7 in an unusual
+way. Nobody needs to read the proof, which a checker verifies
+independently of its author, the property H3 asks of every bound. What
+people must read is the property, and the vendors state the condition
+themselves: “formally verified” does not mean “bug-free”, because the
+specification can be wrong. A proof therefore moves human reading from
+scenarios to the statement of a property, which is shorter but harder to
+judge, and it is only as good as the intent behind it. The cost is also
+unevenly spread. A single proof can take hundreds of millions of tokens,
+which suits libraries with a stable, widely shared contract more than
+application features whose intent is still being negotiated.</p>
 <h2 id="three-roles">Three roles</h2>
 <p>From EGM the model takes its second rule: authors do not verify their
 own artifacts. <strong>Elephants</strong> receive maximal context and
@@ -2259,6 +2382,21 @@ different one. The top layer closes the ring by returning new scenarios
 to the evidence layer. Returns slow down as they rise, so that the
 system does not oscillate, and each leaves a line in
 <code>log.md</code>.</p>
+<p>A return has a destination as well as a direction. Following Tan’s
+practice (Section 2.5), a correction should land in the most
+deterministic form that can carry it: a change to the structure or an
+architecture test before a lint rule, a lint rule or a scenario before a
+pattern written in prose, and prose only for judgement that cannot be
+encoded. A correction written as prose depends on every future agent
+reading and obeying it; a check holds whether or not anyone reads it.
+This ordering also limits a risk the market is now adopting at scale.
+AWS’s shared Kiro Crew, announced at re:Invent 2026, turns the
+corrections that one developer makes into skills for every agent on the
+team (<a
+href="https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates">Amazon,
+2026</a>). That spreads what is learned, but as prose; without the
+ordering above, the instruction files grow with every correction, and
+one person’s local preference becomes everyone’s rule.</p>
 <p>Not every artifact must be kept current. Sporsem et al. (2026, P5)
 find that written user stories degrade once implemented and ask whether
 this is a problem at all, since the story has served its purpose. The
@@ -2360,7 +2498,15 @@ everyone to read</td>
 <td>“Good code needs no comments”</td>
 <td>Revise</td>
 <td>Code says what; the why belongs in ADRs
-and contracts</td>
+and contracts. Comments that justify a workaround are a signal for a
+check, not a substitute for one (Tan, 2026)</td>
+</tr>
+<tr class="even">
+<td>Error-prone APIs available everywhere</td>
+<td>Restrict by lint or architecture test</td>
+<td>An API that needs nuance to use well is
+misused at agent volume; removing it is cheaper than catching it in
+review (Tan, 2026)</td>
 </tr>
 </tbody>
 </table></div>
@@ -2902,7 +3048,7 @@ it can understand, not when it has too many tasks in progress.</p>
 Section 7.1 and should be read as a strategy to be tested, not as
 established results.</p>
 <div class="table-wrap"><table>
-<caption>Ten practical decisions.</caption>
+<caption>Eleven practical decisions.</caption>
 <colgroup>
 <col />
 <col />
@@ -2977,6 +3123,13 @@ rotating ownership and rotating pairs</td>
 three debts; never tokens or lines</td>
 <td>DORA</td>
 </tr>
+<tr class="even">
+<td>11. Corrections become checks</td>
+<td>When an agent repeats a mistake, change
+the structure, add a lint rule, an architecture test, or a scenario;
+write prose only for judgement that cannot be encoded</td>
+<td>Tan (H5)</td>
+</tr>
 </tbody>
 </table></div>
 <p>Decision 8 deserves emphasis. DORA’s 2026 ROI report describes a
@@ -2990,7 +3143,11 @@ href="https://ingenire.com/blog/dora-2026-ai-amplifier">Ingenire</a>).
 DORA also warns against rewarding token consumption as a performance
 indicator (<a href="https://dora.dev/insights/">DORA</a>). A strategy
 that only accelerates generation fills the review queue; one that works
-reduces what needs human eyes and makes the rest machine-verifiable.</p>
+reduces what needs human eyes and makes the rest machine-verifiable. Anthropic’s practice, as Lesse describes it, is one working form of
+this: a model scores the risk of each pull request and decides whether a
+human reviews it and how many do, so human attention goes where an error
+would be costly or hard to detect, the criterion Böckeler proposed
+(Section 2.5).</p>
 <p>Adoption can itself be incremental. A plausible sequence over four
 quarters is: foundations (trunk, fast pipeline, <code>AGENTS.md</code>,
 <code>CONTEXT.md</code>, first ADRs, a code-health threshold); the
@@ -2999,7 +3156,10 @@ most-changed components); verification and structure (isolated review, a
 C4 model to container level, architecture tests, drift reports); and
 finally the ring (per-layer sensors and thresholds, the feedback log,
 debt metrics, and retirement of ceremonies that lost their
-function).</p>
+function). The order matters. Tan’s report that automating the outer loop of a team
+that still produces slop only produces more of it (Section 2.5) is an
+argument for putting the bounds in place before any autonomous pipeline,
+not after.</p>
 <h1 id="evaluation-agenda">Evaluation agenda</h1>
 <p>The model is a proposal. This section states how each hypothesis can
 be tested, with independent and dependent variables, so that the claims
@@ -3164,7 +3324,7 @@ of the Manifesto in Table 7 are the author’s interpretation, not its
 signatories’. The talks in Section 2.5 are expert opinion, read from
 published transcripts and summaries rather than viewed, and several
 speakers work for companies that sell the tools they describe
-(Anthropic, OpenAI, HumanLayer). The empirical studies in Section 2.2
+(Anthropic, OpenAI, HumanLayer, Warp, Sonar). The December 2026 update relies in addition on vendor announcements (Anthropic, AWS) whose figures have not been independently reproduced. The empirical studies in Section 2.2
 cover specific populations (experienced open-source maintainers, survey
 respondents, small Python files) and may not generalise to other
 settings. Unlike theoretical reviews restricted to peer-reviewed empirical studies (Sporsem et al., 2026), most sources here are grey literature, so the findings are closer to a map of claims than to a synthesis of evidence. Coverage of contexts limits external validity further. The user story literature is concentrated on business software in Europe and North America, with South America, Africa, and much of Asia under-represented (Sporsem et al., 2026). The evidence here has the same skew. Replications in under-represented settings, Brazil among them, would test whether the hypotheses travel.</p>
@@ -3172,9 +3332,14 @@ settings. Unlike theoretical reviews restricted to peer-reviewed empirical studi
 repositioned itself in January 2026, AI-DLC reorganised its folder
 structure between versions, and EGM was open-sourced weeks before this
 snapshot (November 2026). METR flagged its own 2025 result as dated
-within a year. Conclusions tied to specific tools may not hold for long;
+within a year. Within a month of the snapshot, AWS added team-shared
+agents to Kiro and two vendors reported formal verification at a scale
+that was not available when the review was done. Conclusions tied to specific tools may not hold for long;
 the comparison framework and the hypotheses are intended to outlast
-them.</p>
+them. To keep the review current
+without rewriting it, changes in the field are recorded as dated monthly
+updates (Appendix <a href="#app:dec2026">A</a>) that say which sections and
+hypotheses each change affects.</p>
 <p><strong>Conclusion validity.</strong> No part of the Bounded
 Delegation model has been evaluated empirically. Sections 7 and 8 are
 hypotheses and conditional recommendations. The claim that certain
@@ -3214,6 +3379,13 @@ estimation, hand-off boards, release trains) lose their rationale when
 the scarce resource becomes human attention, while the principles
 beneath them (small batches, fast feedback, limited work in progress)
 gain importance. One function of the sprint does not lose its rationale: the stability fixed iterations gave the people who decide, which the model must replace rather than drop.</p>
+<p>Practitioner reports from late 2026 point in the same direction
+without testing it. Teams shipping at high volume put their effort into
+the agent’s environment, turn corrections into checks rather than
+instructions, and review evidence (recordings, statecharts, proofs) more
+than diffs. Machine-checked proofs extend what the evidence bound can
+hold, but they make the intent bound more important, not less: a proof
+is only as good as the property a person chose to prove.</p>
 <p>None of this has been tested. The contribution of this paper is a
 framework for comparison, a hypothesis precise enough to be wrong, and
 an agenda for finding out. Naur’s thesis still stands behind it: what
@@ -3476,6 +3648,25 @@ M.-A. (2026). <em>From Technical Debt to Cognitive Debt</em>. Keynote,
 TechDebt 2026.</a> <a
 href="https://techleadjournal.dev/episodes/264/">Interview, Tech Lead
 Journal 264.</a></p></li>
+<li><p>Neves, M. B. (2009). <em>Fundamentos para a extração automática
+de passos para codificação a partir da descrição da arquitetura do
+software e padrões</em>. Specialisation monograph, DCC/UFMG.</p></li>
+</ul>
+<p><strong>Formal verification and vendor announcements (December 2026
+update)</strong></p>
+<ul>
+<li><p><a
+href="https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates">Amazon
+(2026). <em>AWS re:Invent 2026 news briefing</em>, November 30.</a> See
+also <a
+href="https://siliconangle.com/2026/11/30/at-reinvent-aws-accelerates-agentic-coding-with-mathematical-bug-hunting-tools-and-self-learning-agents/">SiliconANGLE</a>.</p></li>
+<li><p><a
+href="https://www.anthropic.com/research/formal-verification">Anthropic
+Frontier Red Team, with Theorem (2026). <em>LLMs are making formal
+software verification feasible at a much larger scale</em>, October
+22.</a> Commentary: <a
+href="https://www.youtube.com/watch?v=bQCBfcZZj0Y"><em>Proofs Are the
+Biggest Upgrade to Claude Code Yet</em></a> (video).</p></li>
 </ul>
 <h4 class="ref-cat">Requirements engineering and boundary objects</h4>
 <ul>
@@ -3567,6 +3758,125 @@ Technology</em>, 106, 101–121.</p></li>
 de passos para codificação a partir da descrição da arquitetura do
 software e padrões</em>. Specialisation monograph, DCC/UFMG.</p></li>
 </ul>
+<h1 class="unnumbered" id="app:dec2026">Appendix A. Monthly field update: December 2026</h1>
+<p>This appendix records what changed in the field between the November
+2026 snapshot and December 1, 2026, and where each change touches the
+paper. It follows the same rules as the review: sources are named,
+vendor claims are marked as such, and nothing here changes the status of
+H0–H6, which remain untested. Changes that alter the argument have also
+been written into the sections they affect.</p>
+<div class="table-wrap"><table>
+<caption>December 2026 update: what changed and where it
+bears.</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th><strong>Event and source</strong></th>
+<th><strong>What was reported</strong></th>
+<th><strong>Type</strong></th>
+<th><strong>Bears on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="even">
+<td>Tan, AI Engineer CODE (Nov 11)</td>
+<td>Corrections placed in an inverted pyramid,
+from codebase design to prose; banned error-prone APIs and comments;
+feature maps and statecharts for review; TLA+ and Lean in a product
+team; about 11,000 pull requests a month for the team, revert rate about
+0.5%, after about six months of environment work</td>
+<td>Practitioner</td>
+<td>Section 2.5; Section 7.7; Decision 11; H1,
+H5</td>
+</tr>
+<tr class="odd">
+<td>Lesse, The Pragmatic Engineer (Nov
+25)</td>
+<td>Python-to-Rust API rewrite verified
+against the old service; about 20% of new code read closely;
+risk-scoring classifier routes every pull request; agent paged before
+humans on call</td>
+<td>Practitioner (vendor)</td>
+<td>Decision 8; H1</td>
+</tr>
+<tr class="even">
+<td>Lloyd, AI Engineer CODE (Nov 12)</td>
+<td>The software factory as code: declared
+agents, recorded sessions, online evaluations, replay benchmarks; human
+interactions per pull request as a metric</td>
+<td>Practitioner (vendor)</td>
+<td>Feedback ring; H6</td>
+</tr>
+<tr class="odd">
+<td>Shaukat, AI Engineer World’s Fair</td>
+<td>Guide, verify, solve; verification inside
+the agent loop; survey association between layered verification and
+fewer AI-related outages</td>
+<td>Vendor</td>
+<td>Finding 3; H4</td>
+</tr>
+<tr class="even">
+<td>Anthropic and Theorem (Oct 22)</td>
+<td>About 180 million lines of Rocq proof; 239
+entry points in 123 libraries proved crash-free up to 64 MB inputs at
+binary level; hundreds of bugs found; proofs cost up to hundreds of
+millions of tokens</td>
+<td>Vendor research</td>
+<td>Layer 7; H2, H3</td>
+</tr>
+<tr class="odd">
+<td>AWS re:Invent (Nov 30)</td>
+<td>Shared Kiro Crew: team-shared agents whose
+corrections become skills for all. Project C2: agents with automated
+reasoning, more than 800 bugs in 22 open-source projects, limited
+access. “Frontier engineering”: the developer designs how agents build
+software</td>
+<td>Vendor</td>
+<td>Section 4.1 (Kiro); Section 7.7; layer
+7</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="what-the-month-adds.">What the month adds.</h4>
+<p>Three things. First, the clearest practitioner statement so far of
+the feedback ring’s destination: a correction should become a check, not
+an instruction (Section 7.7, Decision 11). Second, evidence beyond
+scenarios: proofs and model checks can now be produced at a cost some
+teams accept, which strengthens the case for an independent,
+machine-checked evidence bound and shifts human reading towards the
+statement of properties. Third, the first reports of teams that no
+longer review most generated code, each conditioned on another source of
+trust (an engineered environment, an equivalence oracle, a risk
+classifier). They are the conditions H1 names, reported without the
+comparison H1 requires.</p>
+<h4 id="what-the-month-puts-under-strain.">What the month puts under
+strain.</h4>
+<p>Two of the month’s announcements pull against the model. Shared,
+self-learning skills (Kiro Crew) spread corrections as prose across a
+team, which the ordering in Section 7.7 would place last. Project C2, as
+reported by SiliconANGLE, has a model read the code and its
+documentation to infer intent before proving properties against it;
+inferred intent is not human-owned intent, and a proof against it can
+certify the wrong behaviour. Both are consistent with H0 only if a
+person approves what is learned or inferred before it constrains other
+work.</p>
+<h4 id="signals-to-follow-in-january-2027.">Signals to follow in January
+2027.</h4>
+<p>Several AI Engineer CODE 2026 talks touch the hypotheses directly but
+were not read for this update, and are listed by title only: “Specs have
+bugs too” (Kotyal, AWS), “Give the PR writer an evidence packet, not
+another context dump” (Chin and Chin), “Who reviews the bots?” (Joshi,
+Robinhood), “Green pull requests can still break the trunk” (Dwivedi and
+Akella, Uber), “Choose the project you can verify” (Sumner, Anthropic),
+“Software factories: escape from trash mountain” (Yegge), and “A
+software factory needs pressure in both directions” (Horthy). The next
+update will read their transcripts and record whether any of them
+reports a comparison that bears on H1 or H2.</p>
 
     <hr style="border:none;border-top:1px solid var(--border);margin:44px 0;">
     <footer>

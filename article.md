@@ -1,7 +1,7 @@
 # Why AI Coding Agents Are Breaking Software Engineering (And What to Do About It)
 
 **Matheus Bastos Neves** · Independent Researcher
-[linkedin.com/in/matheusbn](https://www.linkedin.com/in/matheusbn/) · November 2026
+[linkedin.com/in/matheusbn](https://www.linkedin.com/in/matheusbn/) · November 2026 · updated December 2026
 
 ## 1. Introduction: The AI Productivity Trap
 
@@ -198,12 +198,49 @@ To optimize for both human understanding and agent reasoning, software architect
 - **Reduce micro-abstractions**: extreme micro-abstractions — such as forcing an interface for every single class, creating layer-by-layer DTO mappers across dozens of directories, or splitting simple logic across tiny single-method files — consume context tokens unnecessarily and force agents into excessive multi-file hopping.
 - **Strengthen macro-architecture**: enforce strict Clean Architecture dependency boundaries (domain code never depends on infrastructure), vertical domain slicing, and machine-checkable architecture assertions (e.g., using ArchUnit to block boundary violations in CI).
 
-## 7. Conclusion: The Scarce Resource Is Human Attention
+## 7. Takeaway 6: Turn Every Correction Into a Check, Not Another Instruction
+
+The most concrete account of how a team keeps quality up at agent volume came at [AI Engineer CODE in November 2026](https://ai.engineer/code/2026/talks/lauren-tan). Lauren Tan (known as poteto), a principal engineer on the Grok Bot team at SpaceXSI, reported that her team shipped about 11,000 pull requests to production in one month, roughly 3,000 of them hers, with a revert rate of about half a percent. Her title, *All Code Is Slop (Except Mine)*, is a joke; her subject is trust: "Not blind trust, but investing in your agents environment so you can trust that your agents are going to do the right thing."
+
+Her central practice is about *where* a correction goes. When an agent makes a mistake, the instinct is to add another line to `AGENTS.md`. She ranks the options in an inverted pyramid, from most to least deterministic:
+
+```
+┌────────────────────────────────────────────────────────────┐
+│ 1. Codebase design   API design, architecture, refactoring │
+├────────────────────────────────────────────────────────────┤
+│ 2. Deterministic checks   lint rules, types, tests         │
+├────────────────────────────────────────────────────────────┤
+│ 3. Verification   run the app; TLA+ model checks; proofs   │
+├────────────────────────────────────────────────────────────┤
+│ 4. Prose   AGENTS.md, skills: only for judgement           │
+└────────────────────────────────────────────────────────────┘
+```
+
+A rule in prose works only if every future agent reads and obeys it. A check holds whether anyone reads it or not. Three of her examples:
+
+- **Ban the error-prone API.** React's `useEffect` is forbidden in product code by a lint rule, because "anything that requires nuance to use well often leads to slop". The problem is "categorically eliminated", not caught in review.
+- **Enforce the boundary.** After an agent imported main-process code into the renderer of an Electron app, a dependency-graph check made that import impossible.
+- **Ban the comment that excuses a hack.** Agents patched problems with timers and wrote comments justifying them. Her team bans almost all comments, because comments go stale and "they're not enforcable"; a lint error that names the root cause replaces them.
+
+Two more practices map directly onto the human-readable evidence bound. A **feature map** lists every feature from the user's point of view, so people and agents share one vocabulary for the interface. Reviewers look at **videos, screenshots, and statecharts** of the behaviour rather than at diffs alone. Most of her tokens now go to verification, and she reports that a colleague spends about 70% of hers there.
+
+Two cautions keep this honest. It took her about six months of this work before her output rose, and she warns that automating the outer loop first "just produces more slop". And the numbers are one team's self-report, with no baseline for the revert rate, from a company that builds coding tools. They fit the Bounded Delegation hypothesis; they do not test it.
+
+## 8. December 2026 Update: Proofs, Risk-Scored Review, and Shared Agents
+
+The paper now carries a dated monthly update. The main items for December:
+
+- **Proofs reach production code.** [Anthropic and the formal-methods company Theorem reported](https://www.anthropic.com/research/formal-verification) that Claude wrote about 180 million lines of machine-checked proof showing that 239 entry points across 123 open-source libraries cannot crash on any input up to 64 MB, finding hundreds of bugs on the way. At [AWS re:Invent 2026](https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates), AWS announced Project C2, which pairs agents with automated reasoning and reports more than 800 bugs across 22 open-source projects. A proof is evidence nobody needs to read, because a checker verifies it independently of its author. What people must still read is the *property* being proved. As Anthropic puts it, "formally verified" does not mean "bug-free": the specification can be wrong. Proofs make human-owned intent more important, not less.
+- **Review proportional to risk.** On [*The Pragmatic Engineer*](https://newsletter.pragmaticengineer.com/p/how-anthropic-builds-software-in), Anthropic's Katelyn Lesse described a classifier that scores every pull request and decides whether, and by how many people, it is reviewed. A Python-to-Rust rewrite of the API was verified by shadowing the old service until responses matched, so engineers read only about a fifth of the new code closely. Here the old system served as the executable evidence.
+- **Software factories.** At [AI Engineer CODE](https://ai.engineer/code/2026/talks/zach-lloyd), Warp's Zach Lloyd described the software factory as code: declared agents, recorded sessions, and evaluations that score agents' work and feed improvements back into the setup. The feedback loop now reaches the agents themselves.
+- **Shared, self-learning agents.** AWS's new shared Kiro Crew turns one developer's corrections into skills for the whole team. That spreads learning, but as prose. Without Tan's ordering, instruction files grow with every correction, and one person's preference becomes everyone's rule.
+
+## 9. Conclusion: The Scarce Resource Is Human Attention
 
 The role of the software engineer is not vanishing; it is shifting decisively upstream and downstream:
 
 - **Upstream**: defining domain language, framing business constraints, capturing architectural decision records (ADRs), and bounding system intent.
-- **Downstream**: designing domain-executable scenarios, establishing automated code health gates, and evaluating real-world system behavior.
+- **Downstream**: designing domain-executable scenarios, establishing automated code health gates, turning each recurring agent mistake into a check, and evaluating real-world system behavior.
 
 Implementation in the middle is increasingly delegated to autonomous agents operating within strictly bounded constraints. Engineering leaders who attempt to scale teams by simply generating more lines of code will find themselves drowning in review delays, security vulnerabilities, and compounding cognitive debt.
 
@@ -221,7 +258,7 @@ As autonomous coding agents take over daily implementation in your repositories,
 
 ---
 
-This essay sketches the idea. The full academic treatment — a multivocal review of eleven agent-oriented development techniques, the formal Bounded Delegation model with six falsifiable sub-hypotheses, and a contrast with the software engineering canon — is written up as a separate paper, free to read online.
+This essay sketches the idea. The full academic treatment — a multivocal review of eleven agent-oriented development techniques, the formal Bounded Delegation model with six falsifiable sub-hypotheses, a contrast with the software engineering canon, and a dated monthly update of the field — is written up as a separate paper, free to read online.
 
 **Read the full academic review** → [HTML](./article.html) · [PDF](./paper/main.pdf)
 **Discuss** → [linkedin.com/in/matheusbn](https://www.linkedin.com/in/matheusbn/)

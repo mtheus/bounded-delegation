@@ -118,7 +118,7 @@
     <p class="deck">(And What to Do About It)</p>
     <div class="byline">
       <strong>Matheus Bastos Neves</strong>, Independent Researcher &middot;
-      <a href="https://www.linkedin.com/in/matheusbn/" target="_blank" rel="noopener">linkedin.com/in/matheusbn</a> &middot; November 2026
+      <a href="https://www.linkedin.com/in/matheusbn/" target="_blank" rel="noopener">linkedin.com/in/matheusbn</a> &middot; November 2026 &middot; updated December 2026
     </div>
 
     <h2>1. Introduction: The AI Productivity Trap</h2>
@@ -270,11 +270,40 @@ AGENT-ERA FLOW: Attention-Constrained Queueing
       <li><strong>Strengthen macro-architecture</strong>: enforce strict Clean Architecture dependency boundaries (domain code never depends on infrastructure), vertical domain slicing, and machine-checkable architecture assertions (e.g., using ArchUnit to block boundary violations in CI).</li>
     </ul>
 
-    <h2>7. Conclusion: The Scarce Resource Is Human Attention</h2>
+    <h2>7. Takeaway 6: Turn Every Correction Into a Check, Not Another Instruction</h2>
+    <p>The most concrete account of how a team keeps quality up at agent volume came at <a target="_blank" rel="noopener" href="https://ai.engineer/code/2026/talks/lauren-tan">AI Engineer CODE in November 2026</a>. Lauren Tan (known as poteto), a principal engineer on the Grok Bot team at SpaceXSI, reported that her team shipped about 11,000 pull requests to production in one month, roughly 3,000 of them hers, with a revert rate of about half a percent. Her title, <em>All Code Is Slop (Except Mine)</em>, is a joke; her subject is trust: “Not blind trust, but investing in your agents environment so you can trust that your agents are going to do the right thing.”</p>
+    <p>Her central practice is about <em>where</em> a correction goes. When an agent makes a mistake, the instinct is to add another line to <code>AGENTS.md</code>. She ranks the options in an inverted pyramid, from most to least deterministic:</p>
+    <pre>┌────────────────────────────────────────────────────────────┐
+│ 1. Codebase design   API design, architecture, refactoring │
+├────────────────────────────────────────────────────────────┤
+│ 2. Deterministic checks   lint rules, types, tests         │
+├────────────────────────────────────────────────────────────┤
+│ 3. Verification   run the app; TLA+ model checks; proofs   │
+├────────────────────────────────────────────────────────────┤
+│ 4. Prose   AGENTS.md, skills: only for judgement           │
+└────────────────────────────────────────────────────────────┘</pre>
+    <p>A rule in prose works only if every future agent reads and obeys it. A check holds whether anyone reads it or not. Three of her examples:</p>
+    <ul>
+    <li><strong>Ban the error-prone API.</strong> React’s <code>useEffect</code> is forbidden in product code by a lint rule, because “anything that requires nuance to use well often leads to slop”. The problem is “categorically eliminated”, not caught in review.</li>
+    <li><strong>Enforce the boundary.</strong> After an agent imported main-process code into the renderer of an Electron app, a dependency-graph check made that import impossible.</li>
+    <li><strong>Ban the comment that excuses a hack.</strong> Agents patched problems with timers and wrote comments justifying them. Her team bans almost all comments, because comments go stale and “they’re not enforcable”; a lint error that names the root cause replaces them.</li>
+    </ul>
+    <p>Two more practices map directly onto the human-readable evidence bound. A <strong>feature map</strong> lists every feature from the user’s point of view, so people and agents share one vocabulary for the interface. Reviewers look at <strong>videos, screenshots, and statecharts</strong> of the behaviour rather than at diffs alone. Most of her tokens now go to verification, and she reports that a colleague spends about 70% of hers there.</p>
+    <p>Two cautions keep this honest. It took her about six months of this work before her output rose, and she warns that automating the outer loop first “just produces more slop”. And the numbers are one team’s self-report, with no baseline for the revert rate, from a company that builds coding tools. They fit the Bounded Delegation hypothesis; they do not test it.</p>
+    <h2>8. December 2026 Update: Proofs, Risk-Scored Review, and Shared Agents</h2>
+    <p>The paper now carries a dated monthly update. The main items for December:</p>
+    <ul>
+    <li><strong>Proofs reach production code.</strong> <a target="_blank" rel="noopener" href="https://www.anthropic.com/research/formal-verification">Anthropic and the formal-methods company Theorem reported</a> that Claude wrote about 180 million lines of machine-checked proof showing that 239 entry points across 123 open-source libraries cannot crash on any input up to 64 MB, finding hundreds of bugs on the way. At <a target="_blank" rel="noopener" href="https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates">AWS re:Invent 2026</a>, AWS announced Project C2, which pairs agents with automated reasoning and reports more than 800 bugs across 22 open-source projects. A proof is evidence nobody needs to read, because a checker verifies it independently of its author. What people must still read is the <em>property</em> being proved. As Anthropic puts it, “formally verified” does not mean “bug-free”: the specification can be wrong. Proofs make human-owned intent more important, not less.</li>
+    <li><strong>Review proportional to risk.</strong> On <a target="_blank" rel="noopener" href="https://newsletter.pragmaticengineer.com/p/how-anthropic-builds-software-in"><em>The Pragmatic Engineer</em></a>, Anthropic’s Katelyn Lesse described a classifier that scores every pull request and decides whether, and by how many people, it is reviewed. A Python-to-Rust rewrite of the API was verified by shadowing the old service until responses matched, so engineers read only about a fifth of the new code closely. Here the old system served as the executable evidence.</li>
+    <li><strong>Software factories.</strong> At <a target="_blank" rel="noopener" href="https://ai.engineer/code/2026/talks/zach-lloyd">AI Engineer CODE</a>, Warp’s Zach Lloyd described the software factory as code: declared agents, recorded sessions, and evaluations that score agents’ work and feed improvements back into the setup. The feedback loop now reaches the agents themselves.</li>
+    <li><strong>Shared, self-learning agents.</strong> AWS’s new shared Kiro Crew turns one developer’s corrections into skills for the whole team. That spreads learning, but as prose. Without Tan’s ordering, instruction files grow with every correction, and one person’s preference becomes everyone’s rule.</li>
+    </ul>
+
+    <h2>9. Conclusion: The Scarce Resource Is Human Attention</h2>
     <p>The role of the software engineer is not vanishing; it is shifting decisively upstream and downstream:</p>
     <ul>
       <li><strong>Upstream</strong>: defining domain language, framing business constraints, capturing architectural decision records (ADRs), and bounding system intent.</li>
-      <li><strong>Downstream</strong>: designing domain-executable scenarios, establishing automated code health gates, and evaluating real-world system behavior.</li>
+      <li><strong>Downstream</strong>: designing domain-executable scenarios, establishing automated code health gates, turning each recurring agent mistake into a check, and evaluating real-world system behavior.</li>
     </ul>
     <p>Implementation in the middle is increasingly delegated to autonomous agents operating within strictly bounded constraints. Engineering leaders who attempt to scale teams by simply generating more lines of code will find themselves drowning in review delays, security vulnerabilities, and compounding cognitive debt.</p>
 
@@ -290,7 +319,7 @@ AGENT-ERA FLOW: Attention-Constrained Queueing
     <p>As autonomous coding agents take over daily implementation in your repositories, what concrete mechanisms does your engineering organization have in place to measure and manage cognitive debt before the shared theory of your system disappears entirely?</p>
 
     <div class="cta">
-      <p>This essay sketches the idea. The full academic treatment &mdash; a multivocal review of eleven agent-oriented development techniques, the formal Bounded Delegation model with six falsifiable sub-hypotheses, and a contrast with the software engineering canon &mdash; is written up as a separate paper, free to read online.</p>
+      <p>This essay sketches the idea. The full academic treatment &mdash; a multivocal review of eleven agent-oriented development techniques, the formal Bounded Delegation model with six falsifiable sub-hypotheses, a contrast with the software engineering canon, and a dated monthly update of the field &mdash; is written up as a separate paper, free to read online.</p>
       <div class="actions">
         <a class="btn primary" href="article.html">Read the full academic review</a>
         <a class="btn" href="paper/main.pdf" target="_blank" rel="noopener">PDF</a>
