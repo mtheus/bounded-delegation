@@ -9,11 +9,11 @@ queues are growing, pull requests are bigger and less reviewed, bug rates are ri
 Verification, not generation, is the bottleneck now. This repo holds two things:
 
 - A **blog post** making that case in plain language, and introducing the **Bounded Delegation
-  Hypothesis**: delegating implementation to coding agents is sustainable only when the
-  delegation is bounded on both sides by artifacts humans own — intent before the work, and
-  human-readable executable evidence after it.
+  Hypothesis**: teams that keep both human-owned intent before the work and
+  executable evidence after it, whose claims a person can read, will accumulate debt more slowly
+  than teams that keep one bound or neither. It has not been tested yet.
 - The **full academic paper** behind it: a multivocal review of eleven agent-oriented
-  development techniques, a formal model with six falsifiable sub-hypotheses, a reading of its two bounds as
+  development techniques, a formal model with seven falsifiable sub-hypotheses, a reading of its two bounds as
   boundary objects (building on agile requirements engineering), an evaluation
   agenda, and a contrast with the software engineering canon (Brooks, Sommerville, Parnas,
   Naur, the Agile Manifesto).
@@ -34,7 +34,7 @@ Verification, not generation, is the bottleneck now. This repo holds two things:
 ├── CLAUDE.md              imports AGENTS.md for Claude Code
 ├── paper/
 │   ├── main.tex             the full academic paper — the canonical source
-│   ├── main.pdf             compiled PDF (builds cleanly, 53 pages)
+│   ├── main.pdf             compiled PDF (builds cleanly, 58 pages)
 │   └── README.md            build instructions
 └── LICENSE                  CC0 1.0 (public domain)
 ```

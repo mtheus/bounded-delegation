@@ -4,10 +4,12 @@
 
 The paper asks how humans and coding agents should divide reading and decision so that
 delegating implementation stays sustainable. It reviews eleven agent-oriented techniques,
-then proposes the **Bounded Delegation hypothesis** (H0): delegation is sustainable when it is
-bounded by human-owned **intent** before the work and human-readable executable **evidence**
-after it, both verified independently of their authors and kept current by feedback.
-H0 splits into six falsifiable sub-hypotheses (H1–H6) with an evaluation agenda. The paper
+then proposes the **Bounded Delegation hypothesis** (H0): teams that keep both
+human-owned **intent** before the work and executable **evidence** after it (whose claims a person
+can read) accumulate debt more slowly than teams that keep one bound or neither. Both bounds are
+verified independently of their authors and kept current by feedback. The claim is comparative:
+do not restore the older "when, and only when" wording.
+H0 splits into seven falsifiable sub-hypotheses (H1–H7) with an evaluation agenda. The paper
 reads the two bounds as **boundary objects** between people and agents, with agile
 requirements engineering (user stories) as the nearest precedent.
 
