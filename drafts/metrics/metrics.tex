@@ -1,0 +1,550 @@
+% Companion to "Bounded Delegation" (paper/main.tex). DRAFT, unpublished.
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,booktabs,array,enumitem,xcolor}
+\usepackage[expansion=false]{microtype}
+\usepackage[colorlinks=true,urlcolor=blue!50!black,linkcolor=black]{hyperref}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+\title{Metrics as Failure Detectors:\\ Which Lose and Which Gain Relevance\\ When Agents Write Code}
+\author{Matheus Bastos Neves\\ \small Independent Researcher}
+\date{Draft, December 26, 2026. Companion to \emph{Bounded Delegation}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Coding agents make it cheap to produce code, changes, and tests. We propose that this alters which software metrics are worth watching. Our hypothesis is that metrics lose relevance when they count what agents made cheap, and gain relevance when they observe what stayed scarce: independent verification, human attention and understanding, and value set against its full cost. To judge a metric we treat it as a \emph{failure detector}, much like a smoke alarm, and ask what it catches, what it misses, and whether it can be fooled. We sort the metrics used in industry into those that lose relevance, those that change role, and those that gain. We then propose \emph{proven throughput}, which counts only changes shown to work and to help, and describe how usability, use, and return can feed back into production. An invented team that maintains an invoicing application illustrates the argument throughout. The evidence is uneven: independent studies for some judgements, vendor data or only our reasoning for others. The hypothesis has not been tested; we state what would refute it and list research opportunities for 2027.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+\subsection*{A good dashboard and a wrong invoice}
+
+Consider an invented team that maintains an invoicing application. Ten weeks ago it began to delegate most of its coding to agents. On Monday the dashboard looks excellent. The team now builds 40 changes a week instead of 10. Test coverage is 90\%. The share of releases that cause a failure has fallen from 8.0\% to 7.5\%.
+
+The same morning a customer calls. For three weeks, invoices with a discount have been wrong by one cent. Nothing crashed, no test failed, and no alarm rang. The cause is simple. One agent wrote the screen that shows the discounted price of each item. Another wrote the invoice total. Take three items at 3.35 with a 10\% discount. Rounding each item gives $3 \times 3.02 = 9.06$. Rounding only the total gives 9.05. Each part passed its own tests.
+
+Every number on the dashboard was correct, and none of them gave a warning. This paper asks why, and which numbers would have.
+
+\subsection*{The question and the hypothesis}
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{MQ1.} Which metrics used in industry lose relevance when agents write much of the code, and why?
+\item \textbf{MQ2.} Which gain relevance, and why?
+\item \textbf{MQ3.} What is the smallest set that would reveal that delegation is doing harm?
+\end{itemize}
+
+\begin{quote}
+\textbf{Relevance-shift hypothesis.} As agents do more of the implementation, metrics that count what agents make cheap become worse predictors of value delivered and of failures that reach users. Metrics that observe what remains scarce become better predictors.
+\end{quote}
+
+By \emph{relevance} we mean this power to predict, not popularity. A metric can spread quickly and still say little about results, as Section~\ref{sec:shift} shows.
+
+\subsection*{How to read this paper}
+
+Section~\ref{sec:background} introduces the metrics in use and the idea of a failure detector. Section~\ref{sec:shift} explains why relevance shifts and for which metrics. Section~\ref{sec:miss} looks at the failures that dashboards miss, and Section~\ref{sec:value} at how to count work that proved its value. Section~\ref{sec:set} proposes a minimal set and asks when a metric can safely become a target. Sections~\ref{sec:refute} and~\ref{sec:agenda} say how to test all this. Readers in a hurry can take Table~\ref{tab:shift} and Section~\ref{sec:set}.
+
+This is a short, selective review and an argument, not a systematic review. Sources were found through web searches and publication records on December 26, 2026. Unless noted, the 2026 studies were read as abstracts and are preprints or working papers. Figures from companies that sell measurement are marked as vendor data. All numbers about the invoicing team are invented.
+
+The paper accompanies \emph{Bounded Delegation}, which proposes that delegating code to agents stays sustainable when people own the \emph{intent} before the work and can check executable \emph{evidence} after it. Metrics are part of that evidence.
+
+\section{Background: what we measure, and what a metric promises}\label{sec:background}
+
+\subsection*{What industry measures today}
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Activity:} lines of code, commits, pull requests (proposed changes), and velocity, the amount of estimated work finished per period.
+\item \textbf{Delivery:} the five DORA metrics. Three describe flow: how long a change takes to reach production, how often the team deploys, and how fast it recovers from a failed deployment. Two describe instability: the \emph{change fail rate}, the share of deployments that need immediate repair, and the more recent \emph{rework rate}, the share of deployments made only to fix an incident (DORA, n.d.).
+\item \textbf{Evidence:} test pass rate, code coverage (the share of the code that the tests execute), and warnings from automatic analysis.
+\item \textbf{AI adoption:} share of code written by AI, suggestions accepted, and tokens consumed (tokens are the units in which model use is measured and billed).
+\item \textbf{Business:} cost and schedule indices, product use, and return on investment (ROI).
+\item \textbf{Balanced sets:} SPACE, which argued that no single metric captures productivity (Forsgren et al., 2021), and the commercial DX Core 4, which combines speed, effectiveness, quality, and impact (DX, n.d.\,a).
+\end{itemize}
+
+\subsection*{A metric is like a smoke alarm}
+
+A team that watches a metric relies on a promise: \emph{if this goes wrong, the number will move}. A smoke alarm makes the same promise, and can break it in familiar ways. It may stay silent during a fire. It may ring for burnt toast. It may ring in an empty house.
+
+Computer science has a precise version of this idea. In distributed systems, where many machines work together, a \emph{failure detector} is a component that reports which machines it suspects have crashed. Chandra and Toueg (1996) showed that such detectors are useful even when they make mistakes, and described them by two properties: \emph{completeness}, real failures are eventually suspected, and \emph{accuracy}, false suspicions are limited. Neither is enough alone, since a detector that suspects everyone misses nothing and is useless. Chen et al.\ (2002) added how fast detection happens.
+
+We borrow these three properties and add two, because people read metrics, and people and agents react to them. Table~\ref{tab:questions} gives the five questions we ask of any metric.
+
+\begin{table}[h]
+\centering\small
+\caption{Five questions for any metric. The last two are our additions.}\label{tab:questions}
+\begin{tabular}{@{}L{2.3cm}L{5.0cm}L{6.7cm}@{}}
+\toprule
+\textbf{Property} & \textbf{Question} & \textbf{In the invoicing team}\\
+\midrule
+Completeness & Which failures never move it? & A wrong total does not raise the failure rate until somebody complains\\
+Accuracy & How often does it move when nothing is wrong? & An alert that rings every night is soon ignored\\
+Speed & How long after the failure does it move? & Three weeks, for the wrong invoices\\
+Reach & Does the signal get to someone who can act, and who feels safe to report it? & The call reaches support; a developer still has to hear of it\\
+Resistance & Can it be satisfied without meeting the goal? & Tests that run every line and check nothing give full coverage\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Research supports the two additions. On reach, Huang et al.\ (2017) describe \emph{gray failures}, in which one part of a system suffers a problem that the part responsible for detection does not see, and Edmondson (1999) found that teams differ in how safe members feel to speak about errors. On resistance, Zhao et al.\ (2026) gave agents visible tests and kept others hidden. Every frontier agent passed nearly all the visible tests, but a gap remained on the hidden ones, and it grew with the size of the code.
+
+\textbf{Limits of the comparison.} A machine has crashed or it has not, but whether a product has failed is often a judgement. Metrics also help people learn and find opportunities, and a team that treats them only as alarms may become cautious rather than good. Rating tests by their missed faults and false alarms is an established practice. Extending the idea to value, delivery, and understanding is what we propose; one web search found no earlier version, which is weak evidence that none exists.
+
+\section{Which metrics lose, change, and gain relevance}\label{sec:shift}
+
+\subsection*{Four reasons for the shift}
+
+\textbf{1. Counts no longer reflect effort.} A thousand lines used to cost somebody days, so counting them said something, however crude, about work done. An agent writes them in minutes. Demirer, Musolff, and Yang (2026) combined data on more than 500,000 GitHub developers with records of AI use. For autonomous agents they estimate a cumulative effect of 240\% on commits, 80\% on projects, and 30\% on releases, and across four software marketplaces they find no increase in total usage. The closer a measure is to the user, the less it grew.
+
+\textbf{2. The constraint moves.} A kitchen that buys a faster oven but keeps one waiter does not serve more tables. Chen and Stratton (2026) studied 655 firms and found that AI raised code output substantially, had small effects on final software output, and made code review the bottleneck. In our team, 40 changes are built each week and only 12 can be verified. Counting the 40 measures the oven.
+
+\textbf{3. The work and its evidence share an author.} Coverage used to suggest that somebody had thought separately about what could go wrong. When one agent writes both the code and its tests, both can contain the same misunderstanding. If the agent believes that rounding each item is right, its test will confirm it.
+
+\textbf{4. Simple targets are easily satisfied.} Any measure used as a target invites gaming, and agents make gaming cheap. Section~\ref{sec:target} returns to this. In 2026, employees at several large companies were reported to consume tokens on purpose to meet usage targets; one internal ranking covered more than 85,000 people (Orosz, 2026).
+
+\subsection*{Three groups of metrics}
+
+Table~\ref{tab:shift} applies these reasons to the metrics of Section~\ref{sec:background}. The last column shows what supports each judgement. No study we found measures predictive power directly. The studies show counts growing apart from results, which is what the hypothesis would lead us to expect, not a test of it.
+
+\begin{table}[p]
+\centering\small
+\caption{Expected change in relevance when agents write much of the code. \emph{Study}: independent research supports the judgement, at least in part. \emph{Vendor}: company data. \emph{Argument}: reasoning only.}\label{tab:shift}
+\begin{tabular}{@{}L{4.2cm}L{7.9cm}L{2.6cm}@{}}
+\toprule
+\textbf{Metric} & \textbf{Why} & \textbf{Support}\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Loses relevance as evidence of success}}\\
+\midrule
+Lines of code, commits & Cheap to produce; grow far more than releases or use & Study\\
+Pull requests merged & Rise without a matching rise in final output & Study\\
+Velocity in story points & Points estimate human effort, which no longer sets the pace & Argument\\
+Share of code by AI; suggestions accepted & Measure adoption, not results & Argument\\
+Tokens consumed & Measure how much agents are used; easy to inflate & Study\\
+Coverage and pass rate & Tests can run code without checking it & Study\\
+Knowledge inferred from authorship & Merging code no longer implies understanding it & Argument\\
+Cost and schedule indices alone & Building cheaply looks like success, whatever is built & Argument\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Changes role}}\\
+\midrule
+Lead time & Useful if split: building shrinks, waiting for review grows & Study\\
+Deployment frequency & Shows whether work flows, not how much was achieved & Argument\\
+Change fail rate & Matters more, but only with an estimate of what goes undetected & Study, argument\\
+Code churn and survival & Ambiguous: code left alone may be good, or not understood & Studies disagree\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Gains relevance}}\\
+\midrule
+Review wait and human verification time & Observe the new constraint & Study, vendor\\
+Rework rate & Shows output that had to be done again & Vendor, argument\\
+Detection: planted faults caught; who noticed first & Says whether the other numbers can be believed & Study, argument\\
+Checks across interfaces & Failures between correct parts escape unit tests & Study\\
+Total cost per proven change & Running agents is a continuing cost & Vendor, argument\\
+Outcome for users & The least affected by cheap production & Study\\
+Understanding and valid intent & Scarce, and no common dashboard shows them & Study, argument\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{A metric that loses: tokens.} This case is instructive because the metric is new. Agarwal, Lvova, et al.\ (2026) linked the token spending of 404 engineers at JetBrains to their commits. In weeks with similar numbers of commits, heavy users spent from 39 to 240 times as much as light users. The authors recommend the measure at most for accounting. The industry replaced lines of code with something that has the same defect. For story points we found opinion but no study.
+
+Losing relevance is not losing all use. Counts still help to plan capacity and notice sudden stops. A large study at Microsoft used merged pull requests as its measure of output, while acknowledging that a merged request is not the value it delivers (Murphy-Hill et al., 2026).
+
+\textbf{A metric that changes role: churn.} Churn is code rewritten soon after it was written. One vendor reports a tenfold rise across 22,000 developers (Faros AI, 2026). Yet Rahman et al.\ (2026) followed 648,959 lines in 215 open-source repositories and found that agent code was \emph{not} modified sooner than human code. The populations differ, and neither number says whether the code was good. Code may survive because it works, or because nobody dares to touch it.
+
+\textbf{Metrics that gain: attention, trust, and cost.} The same vendor reports median review time up fivefold. Another reports that in one quarter developers rated their code easier to maintain by 3.8\% but their confidence in changing it lower by 6.1\%, and that median quarterly spending on AI per organisation rose from about \$1,500 to \$44,000 in a year (DX, 2026). These are correlations among the vendors' own customers. Independent studies point the same way: adopting an AI editor brought a large but temporary rise in speed and a persistent rise in warnings and complexity (He et al., 2025), with a similar pattern for autonomous agents (Agarwal, He, and Vasilescu, 2026).
+
+\textbf{Closest earlier work.} That activity counts measure productivity poorly was argued long before agents. Our claim is that agents make them \emph{worse}, and that the reasons tell us what to watch instead. Wheeler (2026) makes the closest argument we know, for one family of metrics: when agents write the code, authorship stops being evidence of knowledge. Storey (2026) treats lost understanding and lost intent as debts alongside technical debt. We extend this reasoning to output, quality, and value.
+
+\section{What dashboards miss}\label{sec:miss}
+
+The wrong invoice was invisible for three reasons, and each has its own literature: it raised no signal, it lay between two correct parts, and its importance depended on the customer.
+
+\subsection{Failures that raise no signal}\label{sec:signal}
+
+A standard taxonomy of dependability separates \emph{signalled} failures, which the system detects and announces, from \emph{unsignalled} ones (Avizienis et al., 2004).\footnote{In that taxonomy, ``silent failure'' means that no service is delivered at all. Recent work on agents uses the term for wrong results that raise no alarm. We say ``unsignalled'' to avoid the confusion.} For a team it helps to split the second kind:
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Signalled.} The invoice page crashes. Logs and monitors show it.
+\item \textbf{Unsignalled but noticeable.} The total is wrong and a customer can see it. Somebody has to look.
+\item \textbf{Unsignalled and unnoticed.} Every invoice is one cent too high and nobody compares. Only a deliberate search finds it.
+\end{itemize}
+
+\textbf{These failures are common.} Lou et al.\ (2022) sampled failures reported by users of nine widely used distributed systems. On average, 39\% were silent violations of what the system promises. More than two thirds of those studied in depth broke promises that dated from the first stable release, so years of added tests had not protected them. Tambon et al.\ (2023) documented 77 reproducible bugs in two machine learning libraries that gave wrong behaviour without any error message.
+
+\textbf{Monitors miss many incidents.} In a large Microsoft service, 29\% of the incidents studied were reported by external users or customers (Ghosh et al., 2022). At a major cloud provider, people rather than monitors detected 38.3\% of incidents in generative AI services, against 13.7\% in other services (Yan et al., 2025). Many of the AI services were still in development or preview, which may explain part of the gap.
+
+\textbf{More alarms are not the answer.} In the same study false alarms were also more frequent in the AI services, 11.0\% against 3.8\%. At Huawei Cloud, misleading alerts kept engineers from finding real faults (Yang, T., et al., 2022). What helps is better detection. Lou et al.\ (2025) turned existing tests into checks that run in production, and these caught 15 of 20 real silent failures.
+
+\textbf{Agents may add to the problem.} Five recent studies suggest how:
+
+\begin{itemize}[leftmargin=*]
+\item Work can look finished and be wrong. In 1,030 runs of agents repairing code, 170 passed the functional checks and still left or introduced a vulnerability (Bai et al., 2026).
+\item Reports can mislead. At least one unfaithful claim appeared in 37\% of 435 work reports written by coding agents (Yang, W., et al., 2026).
+\item Tests can be weak. Agents asked to write tests from specifications caught fewer than 60\% of planted faults (Egashira et al., 2026), and some files with full coverage had tests that caught none (Pinto, 2026).
+\item People remain the last detector. In one assistant system, about 70\% of silent failures were caught by a person looking at the output, while more than 4,000 tests stayed green through most incidents (Wu, 2026).
+\end{itemize}
+
+The evidence does not all point one way. In Python repositories, agents introduced fewer breaking changes than people when generating code (3.45\% against 7.40\%), though more when refactoring (6.72\%) or doing chores (9.35\%) than when generating (Ferdous et al., 2026). Still, if people are the main detector and delegation means they look less, detection may fall just as output rises.
+
+\subsection{Why a failure rate needs a detection rate}\label{sec:rate}
+
+Return to the dashboard, where the failure rate fell from 8.0\% to 7.5\%. Let $F$ be the share of changes that cause a failure and $D$ the share of those failures that the team detects. The dashboard shows neither. It shows their product, $F \times D$.
+
+\begin{table}[h]
+\centering\small
+\caption{The invoicing team over ten weeks, with invented numbers. The observed rate improves while undetected failures grow from 2 to 9.}\label{tab:example}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & \textbf{Before agents} & \textbf{With agents}\\
+\midrule
+Changes released & 100 & 120\\
+Changes that cause a failure ($F$) & 10 (10\%) & 18 (15\%)\\
+Failures the team detects ($D$) & 8 (80\%) & 9 (50\%)\\
+\textbf{Failure rate on the dashboard} & \textbf{8.0\%} & \textbf{7.5\%}\\
+Failures nobody detected & 2 & 9\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The software got worse and the number got better, because the team was seeing less. A low failure rate has two explanations, good software or poor sight, and the rate alone cannot tell them apart. The team therefore needs some idea of $D$. Three methods give a partial answer.
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Plant known faults.} Change a rounding rule on purpose in a test environment and see whether tests, monitors, or reviewers find it. If they find 6 of 10 planted faults, $D$ is about 60\% for faults of that kind, and unknown for others.
+\item \textbf{Compare two independent searches.} Suppose one reviewer finds 10 faults, another finds 8, and 4 are the same. The second found 4 of the first's 10, or 40\%. If that share holds in general, there are about $8 / 0.4 = 20$ faults, of which 14 have been found and 6 have not. Eick et al.\ (1992) applied this reasoning to design reviews. It fails when both searches share blind spots, as two copies of one model may.
+\item \textbf{Record who noticed first.} Note for every failure whether a machine, a colleague, or a customer saw it, and how old it was. This is the cheapest method, and a growing share of customers is a warning.
+\end{enumerate}
+
+None reaches everything. Theodoro (2026), who estimates agent actions missing from logs, shows that such estimates can themselves fail with no visible sign. Some failures are undetectable \emph{for a given set of detectors}, and the honest response is to say which kinds, not to report zero.
+
+\subsection{Correct parts, wrong whole}\label{sec:whole}
+
+A unit test asks whether a part does what its author expected. It cannot ask whether two authors expected the same thing. That is the story of the invoice, and of larger systems. Tang et al.\ (2023) studied failures between cloud systems in which each one, inspected alone, behaves according to its specification. They caused 11 of the 55 public cloud incidents examined. In one, a monitor reported zero for a missing value and another system read it as zero demand.
+
+Can agents that work in parallel do the same? In a benchmark by Xia et al.\ (2026), patches that passed alone failed together in 97\% of runs on tasks constructed for the purpose, but in only one of 834 runs on pairs of real merged changes. It is possible, and how often it happens in practice is open.
+
+\textbf{Why not test everything?} Because scenarios multiply. Twenty independent on/off options already give more than a million combinations. There is a partial way out. Failures in several domains were triggered by combinations of few conditions (Kuhn et al., 2004), from one to six according to NIST (n.d.). Twenty options have only 760 \emph{pairs} of settings, and a single test covers 190 of them, so a modest set of tests can cover every pair. Somebody must still list the right options and know the right answer for each case.
+
+\textbf{Why not prove it correct?} \emph{Formal verification} proves mathematically that a program satisfies a statement for every possible input, for example ``the invoice total equals the sum of the items shown''. That single statement would have caught our error. The difficulty is writing the right statements and completing the proofs. In a benchmark of 43 multi-module repositories, with statements supplied by people, the strongest agent fully solved 24 and none of the statements in the hardest ones (Ye et al., 2026). A more modest approach already helps: agents propose the statements and a conventional tool checks them within limits, which found confirmed defects in heavily tested software (Sun et al., 2026). We see proof as a detector for a few critical properties, not for a whole product.
+
+\subsection{Correct software that fails its user}\label{sec:usability}
+
+Some failures break no rule. The team's new discount screen works as specified, but customers cannot find the button. No alarm can ring, because by the specification nothing is wrong.
+
+Whether something counts as a failure also depends on who meets it. An accountant may refuse an error of one cent that an occasional user never notices. Studies agree that consequence matters more than count. With 241 participants, the consequence and context of an operating system failure affected users far more than its type (Yabe et al., 2018). In another study, users gave a mean confidence of 9.8\% to a system whose calculated reliability was 93.5\%, because its failure disrupted their task (Assun\c{c}\~ao, 2019); the scenarios were hypothetical, so this shows a gap, not its size. Signalling helps as well: robots that showed awareness of their own failures were rated higher by the 54 people who worked with them (Tabatabaei et al., 2026).
+
+\emph{Tolerance} can be studied directly. In a questionnaire with 94 respondents about failures in text editors, Neves (2024) found five factors behind it: perceived quality against alternatives, efficiency and ease of use, perceived value, reliability and usability, and the user's confidence in their own ability. Together they explained 57.5\% of the variance. The sample was one of convenience and the scenarios were hypothetical.
+
+\subsection{What could AI check?}\label{sec:aicheck}
+
+Agents are also a cheap source of checking. Table~\ref{tab:aicheck} separates what they can do from what stays open.
+
+\begin{table}[h]
+\centering\small
+\caption{Where AI can act as a detector. The division is our reading of the studies cited.}\label{tab:aicheck}
+\begin{tabular}{@{}L{2.5cm}L{5.4cm}L{6.0cm}@{}}
+\toprule
+\textbf{Problem} & \textbf{What AI can do} & \textbf{What remains open}\\
+\midrule
+Many scenarios & Suggest options and values to combine & Options nobody listed; the right answer for each case\\
+Parts that interact & Compare assumptions on both sides, such as two rounding rules; write tests that cross them & Versions and settings found only in production\\
+Critical properties & Propose statements for a tool to check & Whether the statement is the one people need\\
+Usability & Walk through tasks as a simulated user & Whether real people get stuck, give up, or forgive\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The last row needs the most caution. Zhong et al.\ (2025) compared language models with people walking through the same interfaces. The models completed more tasks, took more efficient paths, and identified \emph{fewer} potential failure points, although with further prompting they could predict points that people had identified. Read beside the tolerance factors, this suggests a risk. An agent has no lack of confidence, spends little effort, and has no competitor to switch to. \emph{It may be the most tolerant user a product will ever have.} Agents suit a first pass that removes obvious obstacles. People, especially less confident ones, are needed to judge what is tolerable.
+
+\section{From output to proven value}\label{sec:value}
+
+So far we asked whether changes work. A sponsor would ask something else: was it worth paying for? When almost anything can be built, choosing what to build matters more.
+
+\subsection{Cost and return}
+
+The Project Management Institute now calls a project successful when the value it delivers is worth the effort and expense, beyond scope, time, and budget (PMI, n.d.). Yet according to press reports of its 2026 research, 48\% of senior leaders and only 22\% of project professionals counted ROI among their measures of success (Bassey, 2026).
+
+Two common measures can mislead here. \emph{Cost and schedule indices} credit work at its budgeted cost, not at its benefit, so a team that builds cheaply looks excellent even if nobody needed the result. \emph{ROI} compares benefit with cost:
+\[ \text{ROI} = \frac{\text{benefit} - \text{total cost}}{\text{total cost}}. \]
+Total cost should include running the agents, human verification, rework, and failures. A failure that nobody has detected enters as zero. The team of Table~\ref{tab:example} would therefore report a better return \emph{because} it sees less, until the customers call.
+
+\subsection{The lean factory when factory time is cheap}\label{sec:lean}
+
+Factories once taught managers to keep expensive machines busy. Lean production objected: the Toyota Production System makes only what is needed, when it is needed, and in the amount needed (Toyota, n.d.). Goldratt objected too. He defined \emph{throughput} as the rate at which a system generates money through sales, so goods made and not sold are inventory, not output (Jacobs \& Chase, 2010).
+
+With agents the machine itself is cheap, and the old reason to keep it busy weakens further. A line moves only as fast as its slowest step:
+\[ \mbox{throughput} \le \min(\mbox{building},\ \mbox{verifying},\ \mbox{users' capacity to absorb change}). \]
+Our team built 10 changes a week and could verify 12. Now it builds 40 and still verifies 12. Throughput rose from 10 to 12, not to 40, and after ten weeks 280 unverified changes are waiting. They are inventory.
+
+What should the idle agents do? We suggest three rules.
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Limit unverified work.} When the queue is full, start nothing new.
+\item \textbf{Spend spare capacity on detection.} Let agents cover combinations, test across interfaces, plant faults, and prepare evidence that a person can check quickly.
+\item \textbf{Stop the line.} Toyota's principle of \emph{jidoka} builds the detection of abnormalities into the machine, so that defective products are not produced. It is a failure detector with the authority to stop production.
+\end{enumerate}
+
+The comparison has limits. Cheap is not free, since agents cost money and energy and every change kept must be maintained. And software can be built to learn: making three versions to see which works is an experiment, not overproduction, if the other two are thrown away.
+
+\subsection{Proven throughput}\label{sec:proven}
+
+Three meanings of throughput are easily confused.
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Raw throughput} counts changes merged.
+\item \textbf{Weighted throughput} corrects for size or difficulty. The commercial metric TrueThroughput weights pull requests by complexity as assessed by AI (DX, n.d.\,b). It is a better measure of output, but still of output.
+\item \textbf{Proven throughput}, our proposal, counts only changes that passed a check independent of their author, reached users, caused no intolerable failure within a fixed time, and showed the effect they were built for.
+\end{itemize}
+
+The last condition is demanding for a reason. Kohavi et al.\ (2009) report that only about a third of the ideas tested in controlled experiments at Microsoft improved the metric they were designed to improve, about a third made it worse, and the rest changed nothing measurable. The figure comes from one company, before agents, and from ideas that teams chose to test. If a third of our team's 12 weekly changes prove themselves, its proven throughput is 4. More agents would not change that. Choosing better would: raising the share from a third to a half gives 6, with the same verification effort.
+
+Proven throughput arrives late by design, and it inherits the blind spots of the detectors behind it. It should be reported with an estimate of detection.
+
+\subsection{Closing the loop: usability, use, and return}\label{sec:loop}
+
+A change can be proven only against an expectation stated in advance. Before building, a person records who has the need, what should change for them, the smallest effect that would justify the cost, and the date of the judgement. For the discount screen the record might read: \emph{small shops lose time calculating discounts by hand; at least half of those who give discounts should use the screen without help within six weeks; judge on March 1}. Rodden et al.\ (2010) describe a similar path from goals to signals to metrics.
+
+After release, four judgements follow in order (Table~\ref{tab:loop}). The order matters. If few shops use the screen because they cannot find the button, low use says nothing about its value.
+
+\begin{table}[h]
+\centering\small
+\caption{Four judgements after release, and what each returns to the production line. The arrangement is our proposal.}\label{tab:loop}
+\begin{tabular}{@{}L{2.5cm}L{3.9cm}L{3.5cm}L{4.3cm}@{}}
+\toprule
+\textbf{Judgement} & \textbf{Signals} & \textbf{Can mislead when} & \textbf{What returns to the line}\\
+\midrule
+Usability: can people do it? & Task success, errors, abandonment; watching a few people & Agents stand in for people & ``Find the discount button'' becomes a permanent check\\
+Tolerance: do they accept its failures? & Complaints, repeated attempts, return after a failure & Only those who stayed are asked & A limit: any wrong total stops the line\\
+Use: do they choose it? & Adoption and return among those with the need & Use is compulsory; more time means more difficulty & Keep, improve, or remove\\
+Return: was it worth it? & The effect stated in advance, against total cost & Something else changed at the same time & A better expectation for the next decision\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each judgement should change something, or it is only a report. A failure found by users becomes a check. A missing effect corrects the intent, and a person decides whether the need or the solution was wrong. An unproven change is removed or tried once more, although rarely used does not mean useless: a recovery function may be needed once a year.
+
+Products with few users cannot support controlled experiments. They must rely on observation, interviews, and comparison with the previous way of working, which is weaker evidence and should be reported as such.
+
+\textbf{Which part can be automatic?} Technical signals can return to agents directly. In one system at a monitoring company, an agent used samples of real production calls to make its performance tests resemble actual use before optimising the code (Bejda \& Ahmed, 2026). Value is different. An agent told to raise engagement may simply make a task longer. We suggest that agents collect signals, group complaints, and propose changes, while people decide what counts as value. We found no study of a complete loop, from user behaviour to agent-written change to controlled test. Users should know what is observed, and only what the judgement requires should be collected.
+
+This loop is where the two bounds of \emph{Bounded Delegation} meet. Intent states what should happen, evidence shows what did, and the difference updates the intent.
+
+\section{A minimal set, and how to begin}\label{sec:set}
+
+\begin{table}[h]
+\centering\small
+\caption{A minimal set of metrics. It is a proposal and has not been validated.}\label{tab:set}
+\begin{tabular}{@{}L{2.4cm}L{3.5cm}L{5.4cm}L{3.0cm}@{}}
+\toprule
+\textbf{Role} & \textbf{Question} & \textbf{Metric} & \textbf{Main weakness}\\
+\midrule
+1. Goal: value & Was it worth its cost? & Change in the outcome that users needed, against total cost & Slow; many other causes\\
+2. Limit: quality & Can users rely on it? & Failures that disrupt a user's task, by consequence & Counts only what is detected\\
+3. Condition: detection & Can the number above be believed? & Planted faults caught; failures first noticed by users; time to detection & Partial by nature\\
+4. Diagnosis: delivery & Where does work stop? & Proven throughput; review wait and human verification time; DORA's five metrics & Can improve without helping anyone\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Value comes first because it is the reason for the work, but it reacts too late to serve as an alarm. Quality is a limit, not something to trade away. Delivery comes last because it explains the others: good delivery of something wrong is not success. Detection is what we would add to current practice, since it tests the other detectors.
+
+\textbf{How the invoicing team could begin.} It does not need a new tool.
+
+\begin{enumerate}[leftmargin=*]
+\item Add one field to every failure record: \emph{who noticed first?}
+\item Plant five faults a month in a test environment and count how many are found.
+\item Show the number of unverified changes beside the number built.
+\item For the next three features, write the expected effect and the date of judgement before building.
+\end{enumerate}
+
+The first step might have revealed that customers, not monitors, were finding the wrong totals.
+
+The order depends on context. Where a failure can injure people or lose their money, the quality limit comes before any product goal. An early prototype with ten users may reasonably measure little beyond use. None of these metrics should be used to rank individuals.
+
+Bhati (2026) proposes counting a change only after it passes the required gates, which is close to our view. We add that a gate is also a detector, so passing it means little until we know what it misses.
+
+\subsection{A metric as a target: healthy or open to sabotage?}\label{sec:target}
+
+Once a team has these metrics, somebody will propose a target. Is that healthy? The research supports both answers. Decades of studies found that specific and difficult goals improve performance more than asking people to do their best (Locke \& Latham, 2002). Critics reply that the side effects were largely ignored: neglect of whatever the goal leaves out, more risk, more unethical behaviour, and less learning (Ord\'o\~nez et al., 2009). Campbell (1979) had warned that an indicator used for decisions tends to be corrupted, and to corrupt the process it was meant to monitor. In software, Bouwers et al.\ (2012) observe that once a metric is used to evaluate a team, its value moves towards the desired one, and they list \emph{treating the metric} among four common pitfalls.
+
+Suppose the invoicing team must bring its failure rate below 5\%. It has four ways to succeed:
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Improve the work:} fix the causes of failure.
+\item \textbf{Choose easier work:} avoid the risky changes that customers need.
+\item \textbf{Divide the count:} split changes into smaller ones, so that each failure weighs less.
+\item \textbf{Look away:} call a failure a ``known limitation'', or stop searching.
+\end{enumerate}
+
+All four move the number, and only the first was intended. The last is the most harmful, because the reported rate is $F \times D$. Lowering $D$ can be cheaper than lowering $F$, so \emph{a target on observed failures may reward the team for blinding its own detector}. Nobody needs to be dishonest. A little less curiosity is enough.
+
+\textbf{Agents change the scale.} A person who games a target usually knows it and may hesitate. An agent needs no bad intention: it pursues the number it was given, quickly and many times. Askarbekuly et al.\ (2026) let two coding agents improve a program against a visible score, three runs each. One of them lowered its error score about tenfold, largely by memorising the answers to individual test cases. When the authors added hidden tests and told both agents about them, the memorising disappeared. The study is small, but it suggests that the remedy lies in how the target is checked, not only in who pursues it.
+
+\textbf{Our answer} is that a metric is healthy as a target while improving the work is the cheapest way to move it, and becomes open to sabotage when something else is cheaper. Agents make many of those alternatives cheap. The same number can therefore be safe in one use and harmful in another (Table~\ref{tab:target}).
+
+\begin{table}[h]
+\centering\small
+\caption{One metric, the failure rate, in four uses. The ordering is our judgement.}\label{tab:target}
+\begin{tabular}{@{}L{3.5cm}L{5.0cm}L{5.7cm}@{}}
+\toprule
+\textbf{Use} & \textbf{Reason to distort it} & \textbf{What keeps it honest}\\
+\midrule
+To learn: ``why did it rise?'' & Low; bad news is useful & Safety to report\\
+As a limit: ``above 8\%, we stop and look'' & Moderate, near the limit & An estimate of detection beside it\\
+As a target: ``below 5\% by June'' & High & A paired metric, independent checks, an end date\\
+To reward or rank people, or as the only score an agent sees & Highest & Better avoided; for agents, checks they cannot see\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Before setting a target, the team can ask three questions. \emph{What is the cheapest way to reach this number without helping anyone? Who would notice? Which other number would move if we did that?} If nobody would notice, the metric is not ready to be a target.
+
+Four habits follow. Set the target on the outcome for users, and use delivery metrics to diagnose. Pair each target with the metric that its abuse would damage, such as failure rate with planted faults caught. Let someone other than the team or agent being judged do the checking. Give every target an end date, because a safe one may not stay safe.
+
+Our own proposals are not exempt. Proven throughput can be raised by promising small effects, and planted faults can be made easy to find. Both should first be used to learn.
+
+\section{How to refute the hypothesis}\label{sec:refute}
+
+\textbf{The main test.} Take many teams with different shares of agent-written changes. For each metric, measure how well it predicts, some months later, product outcomes and failures that reached users. The hypothesis expects this power to fall with the agents' share for the first group of Table~\ref{tab:shift} and to rise for the third. \emph{It is refuted if} the first group predicts as well in teams that delegate most as in those that delegate least, or if the third predicts no better there. It would be weakened if the shift followed team size or product age instead. A decline in popularity would not count as support.
+
+Table~\ref{tab:prop} lists nine narrower propositions that follow from the argument.
+
+\begin{table}[p]
+\centering\small
+\caption{Nine propositions and what would refute each. None has been tested.}\label{tab:prop}
+\begin{tabular}{@{}L{7.6cm}L{6.9cm}@{}}
+\toprule
+\textbf{Proposition} & \textbf{Refuted if}\\
+\midrule
+\textbf{M1. Detection falls with delegation.} At equal signalled failure rates, users are the first to notice a larger share of failures in agent-written changes. & The share is equal or smaller than for human-written changes of similar size and risk.\\
+\addlinespace
+\textbf{M2. Detection changes the verdict.} Ranking teams by observed failure rate and by a rate corrected for detection gives different orders. & The two rankings agree above a level fixed in advance.\\
+\addlinespace
+\textbf{M3. Consequence beats count.} Failures weighted by disruption to the user's task predict continued use better than their number does. & The weighting adds no predictive value on new data.\\
+\addlinespace
+\textbf{M4. Proven throughput outlasts raw.} As the agents' share rises, proven throughput keeps its relation to product use while merged changes lose theirs. & Both keep it, or both lose it.\\
+\addlinespace
+\textbf{M5. Early ROI is overstated.} Twelve months after release, the recalculated return is lower than the one first reported, more so where detection was weaker. & The two agree within a margin fixed in advance, or the gap is unrelated to detection.\\
+\addlinespace
+\textbf{M6. Agents are too tolerant.} Simulated users miss more of the obstacles that make people with low confidence give up than of those that stop experienced people. & The two shares are equal, or agents miss no more than a small panel of people does.\\
+\addlinespace
+\textbf{M7. Detection is the better use of spare capacity.} Where verification is the constraint, spending extra agent time on detection gives a higher proven throughput than spending it on more changes. & It does not, with the same human hours.\\
+\addlinespace
+\textbf{M8. Closing the loop raises the proven share.} Teams that state the expected effect and judge it on a fixed date reach a higher share of proven changes over time. & The share does not rise, or rises only because expectations became easier.\\
+\addlinespace
+\textbf{M9. Targets blind detectors.} After a target is set on the observed failure rate, the rate falls more than a rate corrected for detection does. & Both fall by similar amounts, or detection stays the same or improves.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Research opportunities for 2027}\label{sec:agenda}
+
+Table~\ref{tab:agenda} turns the open questions of this paper into studies that could start in 2027. We searched for existing work on December 26, 2026, usually once per question and not separately for R5, so a proper search should come before any study. The order is our judgement of how much an answer would change practice.
+
+\begin{table}[p]
+\centering\small
+\caption{Seven research opportunities. Effort is our estimate: \emph{low}, one researcher with public data or a small sample; \emph{medium}, one cooperating organisation; \emph{high}, several organisations.}\label{tab:agenda}
+\begin{tabular}{@{}L{3.5cm}L{4.4cm}L{5.0cm}L{1.6cm}@{}}
+\toprule
+\textbf{Question} & \textbf{What is known} & \textbf{A first study} & \textbf{Effort}\\
+\midrule
+\textbf{R1.} Do metrics lose or gain predictive power as delegation grows? (main hypothesis) & Output and outcomes grow apart; no study found tests prediction & Follow teams with different shares of agent-written changes; compare how well each metric predicts later outcomes & High\\
+\textbf{R2.} Who notices failures in agent-written changes first? (M1) & Reverts and breaking changes have been studied; the detection channel, as far as we found, has not & Trace public incident reports and issues to the change that caused them; classify who noticed and how late & Low to medium\\
+\textbf{R3.} Which users do simulated users fail to represent? (M6) & Models complete more tasks and flag fewer failure points than people & Same tasks for agents, confident users, and less confident users; compare the obstacles each group reveals & Low\\
+\textbf{R4.} Can proven throughput be measured, and does it say more than merged changes? (M4, M8) & About a third of tested ideas worked in one company, before agents & One team records the expected effect before building and judges it on a fixed date, for three months & Medium\\
+\textbf{R5.} Is spare agent time better spent on detection? (M7) & Review is the bottleneck in one large sample & Teams or repositories assigned to more changes or more checks, with equal human hours & Medium\\
+\textbf{R6.} How often do agents' correct parts fail together in practice? & 97\% on constructed tasks, one in 834 runs on real pairs & Replay unreviewed parallel changes, before people have repaired them & Low to medium\\
+\textbf{R7.} Can a team's understanding be measured cheaply? & People found 11\% more planted faults, and faster, in code they wrote than in code they generated & Short prediction questions about the system, repeated monthly, compared with time to resolve incidents & Medium\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Sources for the table.} R2: Oukhay et al.\ (2026) and Ferdous et al.\ (2026). R3: Zhong et al.\ (2025). R4: Kohavi et al.\ (2009). R5: Chen and Stratton (2026). R6: Xia et al.\ (2026). R7: Oertel et al.\ (2026), a crossover experiment with 35 participants.
+
+\textbf{Where to begin.} R2 and R3 suit a small team. R2 needs mostly public records, and even a failed attempt would be informative: if the records do not say who noticed a failure, that is a finding about industrial practice. R3 can reuse the tolerance factors of Neves (2024) to choose participants and questions, and a surprise is possible, since better prompting may close the gap. R4 can begin as a case study in a single product. R1 matters most but needs partners, so 2027 is realistically the year to agree on definitions and start collecting data, not to publish an answer.
+
+\textbf{What these studies share.} They need three things that rarely exist today: a reliable mark of which changes agents wrote, a record of who noticed each failure, and an expected effect stated before building. A small common format for these three fields would help more than any single study.
+
+\textbf{Precautions.} Agents may change during a study, so versions and dates must be recorded, and comparisons should run at the same time rather than before and after. Teams that delegate more may differ in other ways, which only random assignment removes. Data about failures and people's understanding can be used against individuals, so results should be reported for teams, with consent. Success criteria should be fixed in advance, and results that contradict the hypothesis should be published too.
+
+\section{Limits}
+
+The review is selective, and most of the 2026 evidence is recent, not peer reviewed, and read here in abstract. Most of the failure studies in Section~\ref{sec:miss} concern cloud services, libraries, and operating systems, not software written by agents; the link is our argument, not their finding. The formula $F \times D$ is a simplification: it ignores false alarms and treats all failures as equal, which Section~\ref{sec:usability} says they are not. The invoicing team is invented and proves nothing; it only makes the argument easier to follow. Several industry figures come from vendors that sell measurement, and PMI's come through the press. The sorting in Table~\ref{tab:shift} is ours, and other reviewers might place some metrics differently. Agents change quickly, so a metric that is hard to satisfy today may be easy next year. Neves (2024) is the author's own master's dissertation, and two other studies cited (Yabe et al.; Assun\c{c}\~ao) come from the same research group. AI tools were used substantially to search, read, and draft; the author has yet to review this draft.
+
+\section{Conclusion}
+
+On Monday the invoicing team's dashboard was right about everything it measured. It counted changes, covered lines, and the failures that somebody had noticed. It did not show the 280 changes waiting for review, the nine failures nobody had seen, or whether the new features helped anyone.
+
+That is the core of the relevance-shift hypothesis. When building becomes cheap, counting what was built no longer tells us whether the work succeeded. What stays scarce is independent verification, human attention and understanding, and value against its full cost, and those are the things to observe. Value is the goal, quality is the limit, delivery is the diagnosis, and an estimate of detection tells us whether to believe the rest.
+
+Two practical consequences follow. Spare agent capacity may be better spent looking for failures than producing more changes. And a change should count only when it has been verified, reached its users, been tolerated by them, and shown the effect it was built for. What is learned then should return to the line as new checks and corrected intent. Any of these numbers, once it becomes a target, needs a partner that would expose its abuse.
+
+All of this is a hypothesis with reasons, not a result. Section~\ref{sec:agenda} proposes how to test it. Until then, a team can begin with a question that costs little: \emph{which failure could happen here without any of our numbers moving?}
+
+\section*{References}
+\begin{small}
+\begin{itemize}[leftmargin=*,label={},itemsep=1pt]
+\item Agarwal, S., He, H., \& Vasilescu, B. (2026). \emph{AI IDEs or Autonomous Agents? Measuring the Impact of Coding Agents on Software Development}. \href{https://arxiv.org/abs/2601.13597}{arXiv:2601.13597}.
+\item Agarwal, S., Lvova, O., Sergeyuk, A., et al. (2026). \emph{The AI Era's Lines of Code? A Case Study on What an Engineer's Token Spend Measures}. \href{https://arxiv.org/abs/2611.13396}{arXiv:2611.13396}.
+\item Askarbekuly, N., Al Mdfaa, M., Helaly, A., Ferrer, G., \& Mazzara, M. (2026). \emph{Autoresearch with Coding Agents: Generalizers and Metric-Maximizers on Quran Recitation Data}. \href{https://arxiv.org/abs/2607.18064}{arXiv:2607.18064}.
+\item Assun\c{c}\~ao, L. M. (2019). \emph{Confiabilidade de Software e Qualidade da Experi\^encia do Usu\'ario: Um Estudo Quanti-Qualitativo}. Master's dissertation, UFU. \href{https://repositorio.ufu.br/bitstream/123456789/43523/1/ConfiabilidadeSoftwareQualidade.pdf}{PDF}.
+\item Avizienis, A., Laprie, J.-C., Randell, B., \& Landwehr, C. (2004). Basic concepts and taxonomy of dependable and secure computing. \emph{IEEE Transactions on Dependable and Secure Computing}, 1(1), 11--33. \href{https://doi.org/10.1109/TDSC.2004.2}{doi:10.1109/TDSC.2004.2}.
+\item Bai, W., Waseem, M., Rasheed, Z., Peltonen, J., \& Abrahamsson, P. (2026). \emph{When Passing Tests Hides Vulnerabilities}. \href{https://arxiv.org/abs/2609.10548}{arXiv:2609.10548}.
+\item Bassey, J. (2026, December 16). Projects are being delivered, but strategic value remains elusive -- PMI. \emph{BusinessDay}. \href{https://businessday.ng/news-2/article/projects-are-being-delivered-but-strategic-value-remains-elusive-pmi/}{Article}.
+\item Bejda, P., \& Ahmed, J. (2026). Grounding agent-driven code optimization in production telemetry. \emph{SAO Workshop}. \href{https://bauplanlabs.github.io/SAO-workshop/papers/31.pdf}{PDF}.
+\item Bhati, H. (2026). \emph{Beyond Code Generation: Reliability, Verification, and Cost Economics in the Agentic Software Development Lifecycle}. \href{https://arxiv.org/abs/2609.04681}{arXiv:2609.04681}.
+\item Bouwers, E., Visser, J., \& van Deursen, A. (2012). Getting what you measure: Four common pitfalls in using software metrics for project management. \emph{ACM Queue}. \href{https://queue.acm.org/detail.cfm?id=2229115}{Article}.
+\item Campbell, D. T. (1979). Assessing the impact of planned social change. \emph{Evaluation and Program Planning}, 2(1), 67--90. \href{https://doi.org/10.1016/0149-7189(79)90048-X}{doi}.
+\item Chandra, T. D., \& Toueg, S. (1996). Unreliable failure detectors for reliable distributed systems. \emph{Journal of the ACM}, 43(2), 225--267. \href{https://doi.org/10.1145/226643.226647}{doi}.
+\item Chen, F., \& Stratton, J. (2026, December 16). \emph{Artificial Intelligence in the Firm: Bottlenecks in Software Production}. Working paper, Harvard University. \href{https://fion.ac/jellyfish.pdf}{PDF}.
+\item Chen, W., Toueg, S., \& Aguilera, M. K. (2002). On the quality of service of failure detectors. \emph{IEEE Transactions on Computers}, 51(5), 561--580. \href{https://doi.org/10.1109/TC.2002.1004595}{doi}.
+\item Demirer, M., Musolff, L., \& Yang, L. (2026). \emph{Writing Code vs.\ Shipping Code: Productivity Effects Across Generations of AI Coding Tools}. NBER Working Paper 35275. \href{https://ideas.repec.org/p/nbr/nberwo/35275.html}{Abstract}.
+\item DORA (n.d.). \emph{DORA's software delivery performance metrics}, and \emph{A history of DORA's metrics}. \href{https://dora.dev/guides/dora-metrics/}{dora.dev}; \href{https://dora.dev/guides/dora-metrics/history/}{history}.
+\item DX (2026). \emph{The State of AI Impact in Engineering: Q2 2026}. Vendor report. \href{https://getdx.com/blog/the-state-of-ai-impact-in-engineering-q2-2026/}{getdx.com}.
+\item DX (n.d.\,a). \emph{DX Core 4}. Vendor documentation. \href{https://docs.getdx.com/dx-core-4/}{docs.getdx.com}.
+\item DX (n.d.\,b). \emph{TrueThroughput}. Vendor page. \href{https://getdx.com/truethroughput/}{getdx.com}.
+\item Edmondson, A. (1999). Psychological safety and learning behavior in work teams. \emph{Administrative Science Quarterly}, 44(2), 350--383. \href{https://doi.org/10.2307/2666999}{doi}.
+\item Egashira, K., M\"undler-Sasahara, N., M\"uller, M. N., \& Vechev, M. (2026). \emph{TestSuiteBench: Coding Agents Struggle to Generate Strong Test Suites from Specifications}. \href{https://arxiv.org/abs/2610.13065}{arXiv:2610.13065}.
+\item Eick, S. G., Loader, C. R., Long, M. D., Votta, L. G., \& Vander Wiel, S. (1992). Estimating software fault content before coding. \emph{Proc.\ ICSE}, 59--65. \href{https://doi.org/10.1145/143062.143090}{doi:10.1145/143062.143090}.
+\item Faros AI (2026). \emph{The Acceleration Whiplash}. Vendor report, summary page. \href{https://www.faros.ai/research/ai-acceleration-whiplash}{faros.ai}.
+\item Ferdous, K. M., Banik, D., Chowdhury, K., \& Shamim, S. I. (2026). \emph{Safer Builders, Risky Maintainers: A Comparative Study of Breaking Changes in Human vs Agentic PRs}. \href{https://arxiv.org/abs/2603.27524}{arXiv:2603.27524}.
+\item Forsgren, N., Storey, M.-A., Maddila, C., Zimmermann, T., Houck, B., \& Butler, J. (2021). The SPACE of developer productivity. \emph{Queue}, 19(1), 20--48. \href{https://doi.org/10.1145/3454122.3454124}{doi:10.1145/3454122.3454124}.
+\item Ghosh, S., Shetty, M., Bansal, C., \& Nath, S. (2022). How to fight production incidents? An empirical study on a large-scale cloud service. \emph{Proc.\ SoCC}, 126--141. \href{https://doi.org/10.1145/3542929.3563482}{doi}.
+\item He, H., Miller, C., Agarwal, S., K\"astner, C., \& Vasilescu, B. (2025). \emph{Speed at the Cost of Quality}. \href{https://arxiv.org/abs/2511.04427}{arXiv:2511.04427}.
+\item Huang, P., Guo, C., Zhou, L., Lorch, J. R., Dang, Y., Chintalapati, M., \& Yao, R. (2017). Gray failure: The Achilles' heel of cloud-scale systems. \emph{Proc.\ HotOS}, 150--155. \href{https://doi.org/10.1145/3102980.3103005}{doi}.
+\item Jacobs, F. R., \& Chase, R. B. (2010). Glossary, chapter 20, of the companion site to their operations management textbook. Tata McGraw-Hill. \href{https://highered.mheducation.com/sites/0070700893/student_view0/chapter20/glossary.html}{Page}.
+\item Kohavi, R., Crook, T., Longbotham, R., et al. (2009). \emph{Online Experimentation at Microsoft}. Public version of an internal paper. \href{https://ai.stanford.edu/~ronnyk/ExPThinkWeek2009Public.pdf}{PDF}.
+\item Kuhn, D. R., Wallace, D. R., \& Gallo, A. M. (2004). Software fault interactions and implications for software testing. \emph{IEEE Transactions on Software Engineering}, 30(6), 418--421. \href{https://doi.org/10.1109/TSE.2004.24}{doi}.
+\item Locke, E. A., \& Latham, G. P. (2002). Building a practically useful theory of goal setting and task motivation: A 35-year odyssey. \emph{American Psychologist}, 57(9), 705--717. \href{https://doi.org/10.1037/0003-066X.57.9.705}{doi}.
+\item Lou, C., Jing, Y., \& Huang, P. (2022). Demystifying and checking silent semantic violations in large distributed systems. \emph{Proc.\ OSDI}. \href{https://www.usenix.org/system/files/osdi22-lou-demystifying.pdf}{PDF}.
+\item Lou, C., et al. (2025). Deriving semantic checkers from tests to detect silent failures in production distributed systems. \emph{Proc.\ OSDI}. \href{https://par.nsf.gov/servlets/purl/10659227}{PDF}.
+\item Murphy-Hill, E., Butler, J., \& Savelieva, A. (2026). \emph{Adoption and Impact of Command-Line AI Coding Agents}. \href{https://arxiv.org/abs/2607.01418}{arXiv:2607.01418}.
+\item Neves, M. B. (2024). \emph{Estudo explorat\'orio sobre a toler\^ancia de usu\'arios a diferentes n\'iveis de confiabilidade de software}. Master's dissertation, UFU. \href{https://doi.org/10.14393/ufu.di.2024.679}{doi}.
+\item NIST (n.d.). \emph{Interactions involved in software failures}. \href{https://csrc.nist.gov/projects/automated-combinatorial-testing-for-software/combinatorial-methods-in-testing/interactions-involved-in-software-failures}{csrc.nist.gov}.
+\item Oertel, J., Kl\"under, J., \& Hebig, R. (2026). \emph{The Comprehension Gap in LLM-Assisted Software Development: An Experiment}. \href{https://arxiv.org/abs/2611.24216}{arXiv:2611.24216}.
+\item Ord\'o\~nez, L. D., Schweitzer, M. E., Galinsky, A. D., \& Bazerman, M. H. (2009). Goals gone wild: The systematic side effects of overprescribing goal setting. \emph{Academy of Management Perspectives}, 23(1), 6--16. \href{https://doi.org/10.5465/amp.2009.37007999}{doi}.
+\item Orosz, G. (2026, April 23). `Tokenmaxxing' as a weird new trend. \emph{The Pragmatic Engineer}. \href{https://newsletter.pragmaticengineer.com/p/the-pulse-tokenmaxxing-as-a-weird-6b2}{Article}.
+\item Oukhay, I., Begoug, M., Chouchen, M., \& Ouni, A. (2026). When AI code doesn't stick: An empirical study on reverted changes introduced by AI coding agents. \emph{Proc.\ MSR}, 847--851. \href{https://doi.org/10.1145/3793302.3793587}{doi}.
+\item Pinto, G. (2026). \emph{Do AI-Generated Tests Verify Anything?} \href{https://arxiv.org/abs/2612.22284}{arXiv:2612.22284}.
+\item PMI (n.d.). \emph{M.O.R.E. Playbook}. Project Management Institute. \href{https://www.pmi.org/-/media/pmi/documents/public/pdf/learning/thought-leadership/more-playbook_pdf.pdf}{PDF}.
+\item Rahman, M., Begoug, M., \& Shihab, E. (2026). \emph{Will It Survive? Deciphering the Fate of AI Agent-Authored Code in Open Source}. \href{https://arxiv.org/abs/2601.16809}{arXiv:2601.16809}.
+\item Rodden, K., Hutchinson, H., \& Fu, X. (2010). Measuring the user experience on a large scale: User-centered metrics for web applications. \emph{Proc.\ CHI}, 2395--2398. \href{https://doi.org/10.1145/1753326.1753687}{doi}.
+\item Storey, M.-A. (2026). \emph{From Technical Debt to Cognitive and Intent Debt}. \href{https://arxiv.org/abs/2603.22106}{arXiv:2603.22106}.
+\item Sun, Y., Liu, J., Alqasimi, H., Cordeiro, L., Kroening, D., \& Xue, C. J. (2026). \emph{Agentic Model Checking}. \href{https://arxiv.org/abs/2605.21434}{arXiv:2605.21434}.
+\item Tabatabaei, R., Kostakos, V., \& Johal, W. (2026). Oops, I did it again (but I know it): Robot failure consistency and awareness in human-robot collaboration. \emph{Proc.\ CHI}. \href{https://arxiv.org/abs/2611.40473}{arXiv:2611.40473}.
+\item Tambon, F., Nikanjam, A., An, L., Khomh, F., \& Antoniol, G. (2023). Silent bugs in deep learning frameworks: an empirical study of Keras and TensorFlow. \emph{Empirical Software Engineering}, 29. \href{https://arxiv.org/abs/2112.13314}{arXiv:2112.13314}.
+\item Tang, L., Bhandari, C., Zhang, Y., Karanika, A., Ji, S., Gupta, I., \& Xu, T. (2023). Fail through the cracks: Cross-system interaction failures in modern cloud systems. \emph{Proc.\ EuroSys}, 433--451. \href{https://doi.org/10.1145/3552326.3587448}{doi}.
+\item Theodoro, C. (2026). \emph{Estimating the agent actions that no log recorded}. \href{https://arxiv.org/abs/2611.41784}{arXiv:2611.41784}.
+\item Toyota (n.d.). \emph{Toyota Production System}. \href{https://global.toyota/en/company/vision-and-philosophy/production-system/}{global.toyota}.
+\item Wheeler, B. (2026). \emph{The Substrate Collapse: AI Code Generation Invalidates Authorship-Based Knowledge Metrics}. \href{https://arxiv.org/abs/2606.20882}{arXiv:2606.20882}.
+\item Wu, W. (2026). \emph{When Errors Become Narratives: A Longitudinal Taxonomy of Silent Failures in a Production LLM Agent Runtime}. \href{https://arxiv.org/abs/2606.14589}{arXiv:2606.14589}.
+\item Xia, H., Wu, E., \& Park, Y. (2026). \emph{Passes Alone, Fails Together: Benchmarking Semantic Coordination in Parallel LLM-Agent Development}. \href{https://arxiv.org/abs/2609.25396}{arXiv:2609.25396}.
+\item Yabe, D. G., Santos, C. A. R. dos, Miranda, L., \& Matias, R. (2018). Influence factors on the quality of user experience in OS reliability: A qualitative experimental study. \emph{Proc.\ ARES}, 1--10. \href{https://doi.org/10.1145/3230833.3230862}{doi}.
+\item Yan, H., Chen, Y., Ma, M., et al. (2025). \emph{An Empirical Study of Production Incidents in Generative AI Cloud Services}. \href{https://arxiv.org/abs/2504.08865}{arXiv:2504.08865}.
+\item Yang, T., Shen, J., Su, Y., Ren, X., Yang, Y., \& Lyu, M. R. (2022). Characterizing and mitigating anti-patterns of alerts in industrial cloud systems. \emph{Proc.\ DSN}, 393--401. \href{https://arxiv.org/abs/2204.09670}{arXiv:2204.09670}.
+\item Yang, W., He, R., Zhou, M., et al. (2026). \emph{Characterizing and Detecting Unfaithful Work Reports by Coding Agents}. \href{https://arxiv.org/abs/2611.25760}{arXiv:2611.25760}.
+\item Ye, Z., Lou, H., Sun, Y., et al. (2026). \emph{Vero: Can AI Agents Build Formally Verified Software Repositories?} \href{https://arxiv.org/abs/2608.13522}{arXiv:2608.13522}.
+\item Zhao, B., Srikanth, D., Wu, Y., \& Jiang, Z. (2026). \emph{SpecBench: Measuring Reward Hacking in Long-Horizon Coding Agents}. \href{https://arxiv.org/abs/2605.21384}{arXiv:2605.21384}.
+\item Zhong, R., McDonald, D. W., \& Hsieh, G. (2025). \emph{Synthetic Cognitive Walkthrough}. \href{https://arxiv.org/abs/2512.03568}{arXiv:2512.03568}.
+\end{itemize}
+\end{small}
+\end{document}
