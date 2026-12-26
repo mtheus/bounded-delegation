@@ -194,7 +194,7 @@
 Independent Researcher<br />
 <a
 href="https://www.linkedin.com/in/matheusbn/">linkedin.com/in/matheusbn</a></p>
-<p class="date">November 13, 2026 · revised December 1, 2026 (monthly update, <a href="#app:dec2026">Appendix A</a>)</p>
+<p class="date">November 13, 2026 · revised December 26, 2026 (monthly updates, <a href="#app:dec2026">Appendix A</a> and <a href="#app:dec2026b">Appendix B</a>)</p>
 <div class="abstract">
 <div class="abstract-title">Abstract</div>
 <p><strong>Context.</strong> Coding agents now write most of the
@@ -211,13 +211,13 @@ unaddressed, and what division of reading and decision between humans
 and agents best preserves software health in iterative, incremental
 development.</p>
 <p><strong>Method.</strong> We conduct a multivocal review of eleven
-approaches (snapshot: November 2026, with a monthly update for December 2026) and compare them on nine criteria,
+approaches (snapshot: November 2026, with two dated updates in December 2026) and compare them on nine criteria,
 including directory structure, verification, drift control, and the
 three debts of Storey’s model. We interpret the results through boundary object theory (Star and Griesemer, 1989; Carlile, 2002), building on a recent theoretical review of user stories (Sporsem et al., 2026).</p>
 <p><strong>Results.</strong> No reviewed technique maintains an explicit
 architecture model across features; cognitive debt is a blind spot of
 the market; and verification splits into two disconnected worlds, one
-checking that prose is clear and one checking that behaviour is correct. Practitioner reports from late 2026 add a further pattern: teams that ship at high volume turn each correction of an agent into a deterministic check rather than another line of instructions, and machine-checked proofs have begun to reach production code.</p>
+checking that prose is clear and one checking that behaviour is correct. Practitioner reports from late 2026 add a further pattern: teams that ship at high volume turn each correction of an agent into a deterministic check rather than another line of instructions, and machine-checked proofs have begun to reach production code. Early studies from the same months support two parts of the argument without testing the whole: tests written by a verifier with a fresh context caught seeded faults that the builder’s own tests missed, and written specifications were contradicted by later changes and mostly left uncorrected.</p>
 <p><strong>Proposal.</strong> We formulate the <strong>Bounded
 Delegation hypothesis</strong>: delegating implementation to agents is
 sustainable when, and only when, it is bounded on one side by
@@ -251,6 +251,7 @@ human–AI collaboration; software process; boundary objects; agile requirements
     <li><a href="#conclusion">11. Conclusion</a></li>
     <li><a href="#references">References</a></li>
     <li><a href="#app:dec2026">A. Monthly update: December 2026</a></li>
+    <li><a href="#app:dec2026b">B. Monthly update: December 2 to 26, 2026</a></li>
   </ol>
 </nav>
 
@@ -363,7 +364,7 @@ limitation. Sources range from peer-reviewed trials to vendor telemetry;
 the type is given in the design column, and vendor data should be read
 with the vendor’s commercial interest in mind.</p>
 <div class="table-wrap"><table>
-<caption>Individual speed and output.</caption>
+<caption>Table 1. Individual speed and output.</caption>
 <colgroup>
 <col />
 <col />
@@ -449,7 +450,7 @@ model is not public</td>
 </tbody>
 </table></div>
 <div class="table-wrap"><table>
-<caption>Team and delivery level.</caption>
+<caption>Table 2. Team and delivery level.</caption>
 <colgroup>
 <col />
 <col />
@@ -499,6 +500,22 @@ company-level outcomes</td>
 </tr>
 <tr class="odd">
 <td><a
+href="https://fion.ac/jellyfish.pdf">Chen and Stratton (2026)</a>,
+Harvard</td>
+<td>Staggered difference-in-differences on
+work logs of 720,542 workers in 655 firms, January 2021 to August
+2026</td>
+<td>After agents were adopted: lines of code
+up 44.0%, pull requests up 35.7%, resolved issues up 13.7% (borderline
+significant); time from review submission to merge up 56.1%. Most firms
+(79.1%) had AI review tools, yet people still wrote the large majority
+of reviews</td>
+<td>Working paper (version of December 16,
+2026); issues are a rough proxy for output; data from one analytics
+vendor’s customers</td>
+</tr>
+<tr class="odd">
+<td><a
 href="https://www.faros.ai/blog/key-takeaways-from-the-dora-report-2025">Faros
 AI (2026)</a></td>
 <td>Vendor telemetry; 22,000 developers</td>
@@ -510,7 +527,7 @@ report gated</td>
 </tbody>
 </table></div>
 <div class="table-wrap"><table>
-<caption>Code quality and security.</caption>
+<caption>Table 3. Code quality and security.</caption>
 <colgroup>
 <col />
 <col />
@@ -571,7 +588,7 @@ changed more safely by AI</td>
 </tbody>
 </table></div>
 <div class="table-wrap"><table>
-<caption>Understanding, skill, and trust.</caption>
+<caption>Table 4. Understanding, skill, and trust.</caption>
 <colgroup>
 <col />
 <col />
@@ -630,7 +647,7 @@ and intent debt</td>
 </tbody>
 </table></div>
 <div class="table-wrap"><table>
-<caption>Agents in the wild.</caption>
+<caption>Table 5. Agents in the wild.</caption>
 <colgroup>
 <col />
 <col />
@@ -680,7 +697,96 @@ all</td>
 </tr>
 </tbody>
 </table></div>
-<p>Five observations hold across these designs.</p>
+<div class="table-wrap"><table>
+<caption id="tab:specevidence">Table 6. Specifications, tests, and independent verification.</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr>
+<th><strong>Study</strong></th>
+<th><strong>Design</strong></th>
+<th><strong>Main result</strong></th>
+<th><strong>Limitation</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a
+href="https://arxiv.org/abs/2610.28667">Sion and April (2026)</a></td>
+<td>Pre-registered experiment; three small
+services with 46 seeded faults, five runs each</td>
+<td>A verifier with a fresh context detected
+more faults than the builder’s own tests (95.4% vs 85.1%; Holm-corrected
+<span class="math inline"><em>p</em> = 0.006</span>). A verifier from
+another provider added no detection</td>
+<td>Seeded faults only; the builder’s code was
+always correct; one of three services showed no difference;
+preprint</td>
+</tr>
+<tr>
+<td><a
+href="https://arxiv.org/abs/2608.25202">Agarwal et al. (2026)</a></td>
+<td>Reddit analysis, 21 interviews, and 266
+repositories from a corpus of 470,795 spec files</td>
+<td>Specs are used selectively, mainly for new
+features; 77.6% of spec files contain implementation detail; 81.5% have
+a single recorded commit; most tool users read specs only in part</td>
+<td>Public repositories; benefits are
+self-reported; preprint</td>
+</tr>
+<tr>
+<td><a
+href="https://arxiv.org/abs/2612.40537">Mehboob and Noller
+(2026)</a></td>
+<td>Mining study; 257 OpenSpec repositories;
+scenario-test pairs followed through history</td>
+<td>Of 2,258 pairs whose test was later
+edited, 10.1% were judged to contradict the scenario; 69.8% of those
+scenarios were still unchanged at the cutoff</td>
+<td>Judged by a jury of LLMs; a manual check
+confirmed about 61%; preprint</td>
+</tr>
+<tr>
+<td><a
+href="https://arxiv.org/abs/2612.04234">Lee et al. (2026)</a>, APSEC
+poster</td>
+<td>Defect tracing in one deployed system
+built mostly by agents</td>
+<td>Of 95 defects, automated tests caught 6;
+44 were found by running the system, 23 by users, 14 by reading. The
+largest groups were duplicated sources of truth and incomplete
+propagation of a change</td>
+<td>One system; most labels assigned by an LLM
+only</td>
+</tr>
+<tr>
+<td><a
+href="https://arxiv.org/abs/2612.22284">Pinto (2026)</a></td>
+<td>Static and mutation analysis of eight
+agent-assisted industrial repositories</td>
+<td>Up to 30% of assertions check only that a
+value is present; some files with full line coverage kill no mutant</td>
+<td>Mutation scores available for five
+projects; single author; preprint</td>
+</tr>
+<tr>
+<td><a
+href="https://arxiv.org/abs/2610.32053">Wang et al. (2026)</a></td>
+<td>Benchmark of 1,403 C programs; LLM-written
+formal specifications checked with Frama-C</td>
+<td>When the code is wrong, the generated
+specification may be weak or follow the code’s error and still pass
+verification; better prompting does not fully prevent it</td>
+<td>Small programs; one specification
+language; preprint</td>
+</tr>
+</tbody>
+</table></div>
+<p>Six observations hold across these designs.</p>
 <ol>
 <li><p><strong>Individual gains are real but conditional.</strong>
 Bounded, well-specified tasks and less experienced developers show large
@@ -689,8 +795,10 @@ a loss (METR). The variable is how much unwritten context the task
 depends on.</p></li>
 <li><p><strong>Gains do not reach the team on their own.</strong> Output
 per developer rises while review time, batch size, and instability rise
-with it (DORA; Faros). The bottleneck moves from writing to
-verification.</p></li>
+with it (DORA; Faros). A large study of work logs finds the same pattern
+with a causal design: far more code, little more finished work, and a
+queue at review (Chen and Stratton). The bottleneck moves from writing
+to verification.</p></li>
 <li><p><strong>Structure erodes quietly.</strong> Duplication rises and
 refactoring falls across very large samples (GitClear), and the security
 of generated code is not improving with model capability (Veracode).
@@ -704,13 +812,21 @@ Overflow).</p></li>
 <li><p><strong>Agents already contribute at scale, unevenly.</strong>
 Their pull requests are mostly accepted, but acceptance depends strongly
 on task type and says little about maintenance afterwards.</p></li>
+<li><p><strong>Neither specifications nor tests stay trustworthy by
+themselves.</strong> Written scenarios are contradicted by later changes
+and left as they are (Mehboob and Noller); tests written by the agent
+that wrote the code leave gaps (Sion and April; Lee et al.) or verify
+little (Pinto); and a formal specification derived from faulty code can
+certify the fault (Wang et al.).</p></li>
 </ol>
 <p>Each observation maps onto the model proposed later. The first
 motivates writing context down (the intent bound). The second motivates
 reserving human reading for intent and evidence (H1, H6). The third
 motivates machine-enforced thresholds and feedback (H4, H5). The fourth
 motivates treating understanding as a deliverable. The fifth motivates
-increments small enough to be judged.</p>
+increments small enough to be judged. The sixth motivates verifying each
+bound independently of its author and linking intent to evidence (H3,
+H5).</p>
 <h2 id="specification-levels">Specification levels</h2>
 <p>Böckeler distinguishes three levels of spec-driven development:
 <em>spec-first</em> (the specification guides the first implementation
@@ -766,12 +882,12 @@ Delegation hypothesis is contrasted.</p>
 evidence from conference talks</h2>
 <p>Much of the current thinking on agent-assisted development is first
 presented in conference talks and long-form interviews rather than in
-papers. We consulted published transcripts and summaries of thirteen of them; the last four were added in the December 2026 update (<a href="#app:dec2026">Appendix A</a>). They are expert opinion and practice reports, not controlled
+papers. We consulted published transcripts and summaries of eighteen of them; the last nine were added in the two December 2026 updates (<a href="#app:dec2026">Appendix A</a> and <a href="#app:dec2026b">Appendix B</a>). They are expert opinion and practice reports, not controlled
 evidence, and several speakers work for vendors of the tools they
 describe. Their value is that they report what experienced practitioners
 actually do, and where they disagree.</p>
 <div class="table-wrap"><table>
-<caption>Talks and interviews consulted.</caption>
+<caption>Table 7. Talks and interviews consulted.</caption>
 <colgroup>
 <col />
 <col />
@@ -954,6 +1070,67 @@ repair. Review capacity must grow with generation capacity</td>
 <td>Finding 3 (two verification worlds);
 H4</td>
 </tr>
+<tr class="odd">
+<td><a
+href="https://ai.engineer/code/2026/talks/online-robinhood-review">Joshi,
+<em>Who Reviews the Bots?</em></a></td>
+<td>AI Engineer CODE, November 2026</td>
+<td>Review of data-pipeline changes is split
+three ways: scripts check facts, an agent searches for risks the scripts
+miss, and people keep protected categories that no confident verdict can
+clear. About 60% of these pull requests merge without human review</td>
+<td>H1; authority separated from risk
+(Decision 8)</td>
+</tr>
+<tr class="even">
+<td><a
+href="https://ai.engineer/code/2026/talks/online-aws-specification-analyzer">Kotyal,
+<em>Specs Have Bugs Too</em></a></td>
+<td>AI Engineer CODE, November 2026</td>
+<td>Requirements are checked before any code
+exists: an LLM translates them into logic several times, a solver finds
+conflicts and gaps, and disagreement between translations is returned to
+the author as a question. There is no oracle for a specification except
+its author</td>
+<td>The intent bound; verification of prose by
+machine (Finding 3)</td>
+</tr>
+<tr class="odd">
+<td><a
+href="https://ai.engineer/code/2026/talks/online-uber-merging">Dwivedi
+and Akella, <em>Green Pull Requests Can Still Break the
+Trunk</em></a></td>
+<td>AI Engineer CODE, November 2026</td>
+<td>Under agent volume, Uber relaxed some
+pre-merge checks and added a second reference that advances only after
+the landed state is validated. Landed and verified became two separate
+facts</td>
+<td>Trunk-based integration (Decision 1); the
+evidence bound</td>
+</tr>
+<tr class="even">
+<td><a
+href="https://ai.engineer/code/2026/talks/dexter-horthy">Horthy, <em>A
+Software Factory Needs Pressure in Both Directions</em></a></td>
+<td>AI Engineer CODE, November 2026</td>
+<td>Forward pressure creates work;
+backpressure (tests, linters, reviews) makes output meet a standard.
+Planning effort should follow the likelihood and cost of rework</td>
+<td>The two bounds; review proportional to
+risk</td>
+</tr>
+<tr class="odd">
+<td><a
+href="https://ai.engineer/code/2026/talks/online-dmitry-maintenance">Buykin,
+<em>Agents Made Code Free. Maintaining It Didn’t Get
+Cheaper</em></a></td>
+<td>AI Engineer CODE, November 2026</td>
+<td>One document serves agents and domain
+experts, who own the decision table. A new check must be seen to fail
+before it is trusted, and tests for retired behaviour are retired with
+it</td>
+<td>The feedback ring; H3, H5</td>
+</tr>
 </tbody>
 </table></div>
 <p>The talks converge on four points, each consistent with the
@@ -993,6 +1170,18 @@ comparison: Tan’s revert rate of about half a percent across some 11,000
 pull requests a month has no stated baseline, and reverts miss defects
 fixed later by new pull requests. These reports are consistent with H1
 but do not test it.</p>
+<p>The second December update adds the most specific numbers on this
+question, still without a comparison. Joshi reports that manual review
+effort on Robinhood’s data-pipeline changes fell by about 75% and
+related incidents by about 30%, with a miss rate of about 2%, all
+self-reported as of August 2026. The design matters more than the
+figures. How risky a change looks and whether an agent is allowed to
+approve it are separate questions, and a confident answer to the first
+never settles the second. A survey of practice by <em>The Pragmatic
+Engineer</em> is a useful correction to the louder claims: it found more
+talk about dropping human review than evidence of it happening (<a
+href="https://newsletter.pragmaticengineer.com/p/what-is-happening-with-code-reviews">Orosz,
+2026</a>).</p>
 <h4 id="where-a-correction-goes.">Where a correction goes.</h4>
 <p>Tan’s talk is the most detailed practitioner account so far of the
 feedback ring at work, and it is worth stating on its own terms. Her
@@ -1261,7 +1450,17 @@ href="https://github.com/Fission-AI/OpenSpec/pull/1241">OpenSpec PR
 belongs to the change and is archived with it, so the <em>why</em> is
 buried by date rather than linked to what it explains. Capabilities are
 functional units defined case by case: OpenSpec knows what the system
-does, not how it is divided or why.</p>
+does, not how it is divided or why. Drift in this format has now been measured: in 257 repositories, about one in ten scenarios
+whose linked test was later edited was judged to contradict that test,
+and most of the contradicted scenarios were never updated (Mehboob and
+Noller, 2026; Table <a href="#tab:specevidence"
+data-reference-type="ref" data-reference="tab:specevidence">6</a>). A
+living specification is therefore an intention of the format, not a
+property it enforces. Lifecycle actions, added in version 2.3 (December
+2026), could prompt for such updates, but the project describes them as
+agent instructions, not enforced checks (<a
+href="https://github.com/Fission-AI/OpenSpec/releases/tag/v2.3.0">release
+notes</a>).</p>
 <h4 id="tessl.">Tessl.</h4>
 <p>Tessl holds the most ambitious vision: spec-as-source, where code is
 a regenerable artifact. Its most concrete contribution is a registry,
@@ -1311,7 +1510,13 @@ human job titles with no evidence that this division helps a model;
 Horthy makes the same criticism from practice, arguing that subagents
 are useful for isolating context, not for imitating roles. Architecture
 is narrative, not a verifiable model. Pocock cites the method as an
-example of a framework that takes over a team’s process.</p>
+example of a framework that takes over a team’s process. The method is
+changing quickly. Version 7.2 (December 2026) carries one requirement
+identifier from the product document to code review and checks for gaps,
+and version 7.3 merges building, debugging, testing, and review into one
+developer agent (<a
+href="https://github.com/bmad-code-org/BMAD-METHOD/releases">release
+notes</a>), which answers part of this criticism.</p>
 <h4 id="ai-dlc-aws.">AI-DLC (AWS).</h4>
 <p>AI-DLC is AWS’s methodology for agent-assisted development, published
 as Markdown rules. It organises work by phase (inception, construction,
@@ -1375,7 +1580,11 @@ that can spawn isolated subagents and multiplies cost per document.
 There is no decision record as a unit and no architecture model above
 the design documents. All verification is performed on text: EGM checks
 that a specification is clear and complete, not that the described
-behaviour is the desired one.</p>
+behaviour is the desired one. The principle of isolation now has some
+experimental support, though for tests rather than design documents: a
+verifier that had not seen the builder’s reasoning found faults and
+raised ambiguities that the builder’s own tests did not (Sion and April,
+2026).</p>
 <h4 id="mattpocockskills.">mattpocock/skills.</h4>
 <p>Matt Pocock’s skills repository is deliberately the opposite of a
 method: small, composable skills adopted one at a time (<a
@@ -1523,13 +1732,13 @@ team method.</p>
 <h1 id="results-ii-cross-approach-comparison">Results II: cross-approach
 comparison</h1>
 <p>Table <a href="#tab:results1" data-reference-type="ref"
-data-reference="tab:results1">1</a> answers RQ1 by describing how each
+data-reference="tab:results1">8</a> answers RQ1 by describing how each
 approach works. Table <a href="#tab:results2" data-reference-type="ref"
-data-reference="tab:results2">2</a> answers RQ2 by describing what each
+data-reference="tab:results2">9</a> answers RQ2 by describing what each
 leaves out.</p>
 <div id="tab:results1">
 <div class="table-wrap"><table>
-<caption>How each approach structures, verifies, and maintains
+<caption>Table 8. How each approach structures, verifies, and maintains
 knowledge.</caption>
 <colgroup>
 <col />
@@ -1635,7 +1844,7 @@ reviews</td>
 </div>
 <div id="tab:results2">
 <div class="table-wrap"><table>
-<caption>Drift control, specification level, explicit architecture, and
+<caption>Table 9. Drift control, specification level, explicit architecture, and
 debts addressed.</caption>
 <colgroup>
 <col />
@@ -1848,7 +2057,7 @@ decides what an agent can find unaided and what is lost over time. The
 reviewed techniques use seven organising axes, each answering some
 questions well and others poorly.</p>
 <div class="table-wrap"><table>
-<caption>Organising axes of knowledge directories.</caption>
+<caption>Table 10. Organising axes of knowledge directories.</caption>
 <colgroup>
 <col />
 <col />
@@ -1980,7 +2189,7 @@ hypothesis <span class="math inline"><em>H</em><sub>0</sub></span>
 into six sub-hypotheses. Each states a comparison and a predicted
 direction, so that each can fail independently.</p>
 <div class="table-wrap"><table>
-<caption>Sub-hypotheses of the Bounded Delegation model.</caption>
+<caption>Table 11. Sub-hypotheses of the Bounded Delegation model.</caption>
 <colgroup>
 <col />
 <col />
@@ -2064,8 +2273,16 @@ threshold Sporsem et al. (2026) apply, at least three distinct empirical
 sources per proposition, none of the six qualifies yet. H1, H5, and H6
 draw on at least one peer-reviewed or large-survey source (DORA;
 Lehman), while H2, H3, and H4 rest mainly on practitioner reports and on
-this review’s own findings. All six are therefore conjectures to be
-tested, not propositions synthesised from evidence.</p>
+this review’s own findings. Studies from late 2026 add first evidence
+near three of them, all in preprints. Sion and April (2026) support the
+principle behind H3, that a fresh context verifies better than the
+author’s, but they measured faults found by tests, not clarifications or
+rework. Mehboob and Noller (2026) document the staleness H5 predicts
+without feedback, but not that feedback slows it. Lee et al. (2026)
+found far more defects by running the system than by reading, which is
+compatible with H1 but compares no reviewers. All six are therefore
+conjectures to be tested, not propositions synthesised from
+evidence.</p>
 <h2 id="seven-knowledge-layers">Seven knowledge layers</h2>
 <p>The model organises knowledge in seven layers. Layers 1–3 form the
 <em>intent bound</em>; layer 7 is the <em>evidence bound</em>; layers
@@ -2132,6 +2349,68 @@ judge, and it is only as good as the intent behind it. The cost is also
 unevenly spread. A single proof can take hundreds of millions of tokens,
 which suits libraries with a stable, widely shared contract more than
 application features whose intent is still being negotiated.</p>
+<p>December 2026 brought a second case at scale. Google DeepMind’s
+AlphaProof Code verified security properties of the compiled code of
+Signal’s protocol library with about 4 million lines of Lean proof
+resting on about 15,000 lines of specification vetted by people (<a
+href="https://arxiv.org/abs/2612.26424">Chaudhuri et al., 2026</a>;
+vendor research). The ratio illustrates the argument of this paper:
+agents wrote the long artifact, a checker verified it, and people read
+the short one. It also shows the limit, since 15,000 lines is still a
+great deal to read. Two studies describe how the short artifact fails.
+Specifications that an LLM derives from faulty code can follow the fault
+and pass (Wang et al., 2026), so a property should come from the intent,
+not from the implementation. And a proof about a model says nothing
+about a program that differs from the model: of 279 public Lean
+repositories that formalise software, only 20 ran the original and the
+model on shared inputs, and an audit of 34 models found 148 distinct
+errors (<a href="https://arxiv.org/abs/2612.15219">He et al.,
+2026</a>).</p>
+<h4 id="formal-engines-as-partners-of-the-agent.">Formal engines as
+partners of the agent.</h4>
+<p>Full proof is not the only way to use formal methods here. Coelho,
+whose background is in hardware formal verification, argues for dividing
+the work by what each component can do. Reaching a given line or error
+state in a program is a search problem that is NP-complete or harder,
+which he holds current LLMs cannot solve in general, while a formal
+engine is built for it (<a
+href="https://www.airealizedsummit.com/podcast/securing-multi-agent-systems">Coelho,
+interview, AI Realized</a>). UnitTenX applies the idea to legacy C code:
+a bounded model checker (ESBMC) finds the conditions that reach a path
+or a crash, and an LLM turns them into readable unit tests (<a
+href="https://arxiv.org/abs/2510.05441">Charalambous, Coelho, Lamb, and
+Cordeiro, 2025</a>). On one DNS server with no previous tests, the
+authors report compiling tests for 199 of 202 functions and 118 tests
+that exposed crash conditions. The evaluation covers a single codebase,
+its quality ratings come from the LLM itself, and coverage does not show
+that a test verifies much (Pinto, 2026). A related paper makes the
+general case for placing explicit logical rules around an LLM so that a
+complex request is split into sub-tasks that can be verified (<a
+href="https://arxiv.org/abs/2506.23408">Coelho, Li, and Tee,
+2025</a>).</p>
+<p>This line of work matters to the model in two ways. It offers
+independence of a stronger kind than a second agent: a solver does not
+share the builder’s reading of the task, its training data, or its
+incentive to finish. And it gives existing systems a way into layer 7,
+where human-written scenarios are usually missing. The caution is that
+tests derived from existing code record what the system does, not what
+it should do. They are evidence without intent. In the model they can
+protect behaviour during a change, but they become part of the evidence
+bound only after a person has confirmed that the recorded behaviour is
+wanted.</p>
+<h4 id="evidence-must-also-be-checked.">Evidence must also be
+checked.</h4>
+<p>Layer 7 is only useful if a failing system makes it fail. Coverage
+does not establish this. Three practices do so better: seeding faults
+and counting how many the suite detects (mutation analysis); seeing each
+new check fail once before trusting it (Buykin, 2026); and having the
+checks for an increment written, or attacked, by an agent that has not
+seen the implementation. Sion and April (2026) report that most of the
+detection came from tests written from the specification alone, before
+the verifier saw any code, which is the order the cycle in Section 7.4
+prescribes. Their raw verdicts also blocked correct programs, mostly
+because of a defect in their own test harness, so a gate should show a
+person the evidence and not only the verdict.</p>
 <h2 id="three-roles">Three roles</h2>
 <p>From EGM the model takes its second rule: authors do not verify their
 own artifacts. <strong>Elephants</strong> receive maximal context and
@@ -2266,7 +2545,7 @@ the reviewer of each artifact starts without context.</p>
 <h2 id="what-humans-read-and-what-agents-read">What humans read and what
 agents read</h2>
 <div class="table-wrap"><table>
-<caption>Relevance of each element to humans and to agents.</caption>
+<caption>Table 12. Relevance of each element to humans and to agents.</caption>
 <colgroup>
 <col />
 <col />
@@ -2371,7 +2650,11 @@ write the path between them.</strong></p>
 `-- .agents/skills/</code></pre>
 <p>The <code>tests/acceptance/</code> folder carries its own rule: the
 implementing agent has no write permission there. The lock is enforced
-by the environment, not requested in the prompt.</p>
+by the environment, not requested in the prompt. The distinction has
+measurable weight: in one benchmark study, four models followed on
+average only 38 to 53% of the process requirements given to them in
+instructions (<a href="https://arxiv.org/abs/2612.12229">Ling et al.,
+2026</a>).</p>
 <h2 id="the-feedback-ring">The feedback ring</h2>
 <p>Each layer returns a signal to the one above when reality contradicts
 it: a failing test creates a new step; repeated steps become a pattern;
@@ -2397,6 +2680,19 @@ href="https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates">A
 2026</a>). That spreads what is learned, but as prose; without the
 ordering above, the instruction files grow with every correction, and
 one person’s local preference becomes everyone’s rule.</p>
+<p>The ordering has a limit that practitioners met this month. Yegge
+(2026) describes a factory that collected so many defensive rules after
+repeated criticism that it stopped finding permitted work, and agents
+that recorded casual remarks as policy. Buykin (2026) adds that tests
+for retired behaviour keep that behaviour alive, because agents treat
+them as instructions. A correction therefore needs a way out as well as
+a destination: each check should name the decision or scenario it
+protects, and be removed when that is retired.</p>
+<p>The return from evidence to intent needs a concrete link. If each
+scenario is tied to the tests that check it, an edit to one of those
+tests can require that the scenario be confirmed or changed in the same
+commit, as Mehboob and Noller (2026) recommend. Without the link, the
+most common outcome in their data was that nothing was updated.</p>
 <p>Not every artifact must be kept current. Sporsem et al. (2026, P5)
 find that written user stories degrade once implemented and ask whether
 this is a problem at all, since the story has served its purpose. The
@@ -2404,8 +2700,17 @@ model accepts that answer for layer 6: a change folder is a reminder of
 a conversation, and it is archived rather than maintained. It rejects it
 for layers 1–5 and 7, which agents read as current truth in every
 session. A stale story misleads one newcomer once; a stale contract
-misleads every agent run. The ring therefore applies only to the layers
-that are read as current.</p>
+misleads every agent run. Early experiments qualify this. In one, on a
+secondary measure, a stale sentence influenced agents more often from
+<code>AGENTS.md</code> than from a code comment, but reached the final
+patch in only a few tasks, all of them cases where nothing failed
+visibly (<a href="https://arxiv.org/abs/2612.33355">Sheikh, 2026</a>).
+In another, about a third or more of successful runs still deviated
+because of inconsistent documentation, and agents rarely noticed the
+conflict (<a href="https://arxiv.org/abs/2612.33345">Lyu et al.,
+2026</a>). The risk is less that stale text always breaks the change
+than that its effect is silent. The ring therefore applies only to the
+layers that are read as current.</p>
 <p>Alongside artifact sensors, the ring has sensors for cognitive debt,
 taken from Storey’s diagnostic signals: changes with unexpected results,
 components nobody wants to touch, knowledge concentrated in one person.
@@ -2424,7 +2729,7 @@ ceremony matters less. Borg et al. (2026) found an association between
 code health, a metric calibrated for human comprehension, and behaviour
 preservation after AI refactoring, though on small, isolated files.</p>
 <div class="table-wrap"><table>
-<caption>Code design practices under bounded delegation.</caption>
+<caption>Table 13. Code design practices under bounded delegation.</caption>
 <colgroup>
 <col />
 <col />
@@ -2519,7 +2824,7 @@ objects</h2>
 human-owned layers are boundary objects between people and agents, and
 each addresses one of Carlile’s (2002) knowledge boundaries (table below).</p>
 <div class="table-wrap"><table>
-<caption>Carlile’s knowledge boundaries between people and agents.</caption>
+<caption>Table 14. Carlile’s knowledge boundaries between people and agents.</caption>
 <colgroup>
 <col />
 <col />
@@ -2601,11 +2906,11 @@ preserved and fundamentals that change</h2>
 <p>Read against the canon of Section 2.4, bounded delegation is
 conservative about what software engineering is and radical about who
 does which part of it. Table <a href="#tab:canon"
-data-reference-type="ref" data-reference="tab:canon">3</a> contrasts
+data-reference-type="ref" data-reference="tab:canon">15</a> contrasts
 each fundamental with its fate under the hypothesis.</p>
 <div id="tab:canon">
 <div class="table-wrap"><table>
-<caption>Fundamentals of the canon under bounded delegation.</caption>
+<caption>Table 15. Fundamentals of the canon under bounded delegation.</caption>
 <colgroup>
 <col />
 <col />
@@ -2751,7 +3056,7 @@ revisited</h2>
 documentation and process. Its text is a set of preferences, and each
 can be re-read with agents as the main implementers.</p>
 <div class="table-wrap"><table>
-<caption>The four values of the Agile Manifesto under bounded
+<caption id="tab:manifesto">Table 16. The four values of the Agile Manifesto under bounded
 delegation.</caption>
 <colgroup>
 <col />
@@ -2898,7 +3203,7 @@ checking, and understanding. Practices that existed to manage the first
 lose their rationale, while the principles beneath them gain
 importance.</p>
 <div class="table-wrap"><table>
-<caption>Established practices under bounded delegation.</caption>
+<caption>Table 17. Established practices under bounded delegation.</caption>
 <colgroup>
 <col />
 <col />
@@ -3009,20 +3314,25 @@ deltas</td>
 </tr>
 </tbody>
 </table></div>
-<p>Four qualifications apply. First, obsolete does not mean wrong:
-these practices solved real problems, and the principles behind them
-(small batches, fast feedback, limited work in progress) become more
-important, not less. DORA’s research associates AI adoption with both
-higher throughput and higher instability and names small batches and
-strong version control among the capabilities that counter it (<a
+<p>Four qualifications apply. First, obsolete does not mean wrong: these
+practices solved real problems, and the principles behind them (small
+batches, fast feedback, limited work in progress) become more important,
+not less. DORA’s research associates AI adoption with both higher
+throughput and higher instability and names small batches and strong
+version control among the capabilities that counter it (<a
 href="https://cloud.google.com/blog/products/ai-machine-learning/from-adoption-to-impact-putting-the-dora-ai-capabilities-model-to-work">Google
 Cloud</a>). Second, the evidence is young. Much of the debate on the end
 of sprints comes from opinion pieces (<a
 href="https://dev.to/remojansen/scrum-is-finally-dead-and-we-have-to-thank-coding-agents-for-that-18bi">Jansen</a>;
 <a
 href="https://blog.doubleslash.de/en/software-technologien/devops/sprints-in-the-ai-age-ai-coding-agents/">doubleSlash</a>),
-and there are experiments in the opposite direction, such as a working
-paper on 324 two-hour agent-run sprints which concludes that continuous
+an industrial report with Jansen as first author describes a London
+insurance project that retired estimation and sprint planning for
+pull-based flow and finished ahead of its original plan, which its
+authors call a single, uncontrolled case (<a
+href="https://arxiv.org/abs/2612.15607">Jansen et al., 2026</a>), and
+there are experiments in the opposite direction, such as a working paper
+on 324 two-hour agent-run sprints which concludes that continuous
 integration and merging cost as much time as generation (<a
 href="https://daveremy.github.io/agent-scrum/">Agent Scrum</a>). Third,
 context matters: regulated organisations, hardware programmes, and
@@ -3048,7 +3358,7 @@ it can understand, not when it has too many tasks in progress.</p>
 Section 7.1 and should be read as a strategy to be tested, not as
 established results.</p>
 <div class="table-wrap"><table>
-<caption>Eleven practical decisions.</caption>
+<caption>Table 18. Twelve practical decisions.</caption>
 <colgroup>
 <col />
 <col />
@@ -3083,8 +3393,9 @@ when the decision is made</td>
 <tr class="odd">
 <td>4. Authors do not verify</td>
 <td>Zero-context subagents read scenarios and
-deltas before the human gate</td>
-<td>EGM (H3)</td>
+deltas before the human gate; a fresh context also writes or attacks the
+tests</td>
+<td>EGM; Sion and April (H3)</td>
 </tr>
 <tr class="even">
 <td>5. Current truth apart from change</td>
@@ -3130,6 +3441,13 @@ the structure, add a lint rule, an architecture test, or a scenario;
 write prose only for judgement that cannot be encoded</td>
 <td>Tan (H5)</td>
 </tr>
+<tr class="odd">
+<td>12. Intent linked to evidence</td>
+<td>Tie each scenario to its tests; when a
+test’s expectation changes, confirm or change the scenario in the same
+commit; retire both together</td>
+<td>Mehboob and Noller; Buykin (H5)</td>
+</tr>
 </tbody>
 </table></div>
 <p>Decision 8 deserves emphasis. DORA’s 2026 ROI report describes a
@@ -3143,11 +3461,14 @@ href="https://ingenire.com/blog/dora-2026-ai-amplifier">Ingenire</a>).
 DORA also warns against rewarding token consumption as a performance
 indicator (<a href="https://dora.dev/insights/">DORA</a>). A strategy
 that only accelerates generation fills the review queue; one that works
-reduces what needs human eyes and makes the rest machine-verifiable. Anthropic’s practice, as Lesse describes it, is one working form of
+reduces what needs human eyes and makes the rest machine-verifiable.
+Anthropic’s practice, as Lesse describes it, is one working form of
 this: a model scores the risk of each pull request and decides whether a
 human reviews it and how many do, so human attention goes where an error
 would be costly or hard to detect, the criterion Böckeler proposed
-(Section 2.5).</p>
+(Section 2.5). Joshi’s account adds a rule worth copying: some
+categories of change always go to a person, however safe the model
+believes them to be.</p>
 <p>Adoption can itself be incremental. A plausible sequence over four
 quarters is: foundations (trunk, fast pipeline, <code>AGENTS.md</code>,
 <code>CONTEXT.md</code>, first ADRs, a code-health threshold); the
@@ -3165,7 +3486,7 @@ not after.</p>
 be tested, with independent and dependent variables, so that the claims
 can be refuted.</p>
 <div class="table-wrap"><table>
-<caption>Operationalisation of the hypotheses.</caption>
+<caption>Table 19. Operationalisation of the hypotheses.</caption>
 <colgroup>
 <col />
 <col />
@@ -3249,7 +3570,14 @@ throughput</td>
 better</td>
 </tr>
 </tbody>
-</table></div>
+</table>
+<p>Two recent studies offer designs to build on. Sion and April (2026)
+pre-registered their hypotheses, seeded faults in services written
+partly by third parties, and used the fault as the unit of analysis; the
+same materials could serve H1 if human reviewers replaced the agent
+verifiers, and H3 if clarifications and rework were measured. Mehboob
+and Noller’s (2026) method of following scenario-test pairs through
+history gives H5 a drift measure that needs no new instrumentation.</p></div>
 <h2 id="measuring-the-three-debts">Measuring the three debts</h2>
 <p>Testing <span class="math inline"><em>H</em><sub>0</sub></span> as a
 whole requires measures for all three debts, since a purely technical
@@ -3305,8 +3633,12 @@ after six and twelve months.</p>
 <p><strong>Construct validity.</strong> The three debts are recent
 constructs. Technical debt has established measures; cognitive and
 intent debt do not, and the measures proposed in Section 9.1 are
-untested proxies. The techniques themselves raise the same problem. User stories are operationalised so differently across companies that two may be distinct constructs (Sporsem et al., 2026), and “spec-driven development” likewise names practices that differ in unit, level, and verification. Assessments in Table <a href="#tab:results2"
-data-reference-type="ref" data-reference="tab:results2">2</a> and the
+untested proxies. The techniques themselves raise the same problem. User
+stories are operationalised so differently across companies that two may
+be distinct constructs (Sporsem et al., 2026), and “spec-driven
+development” likewise names practices that differ in unit, level, and
+verification. Assessments in Table <a href="#tab:results2"
+data-reference-type="ref" data-reference="tab:results2">9</a> and the
 qualitative positioning described around Figure 1 are the author’s
 qualitative judgement, not measurements.</p>
 <p><strong>Internal validity.</strong> The review is narrative and was
@@ -3320,14 +3652,29 @@ vendor documentation, vendor-published telemetry, and practitioner
 essays. Tornhill’s workflow is a single expert’s account. EGM’s claims
 about use at scale come from its publisher. Martin’s current position is
 taken from secondary reports of his social-media posts, and the readings
-of the Manifesto in Table 7 are the author’s interpretation, not its
-signatories’. The talks in Section 2.5 are expert opinion, read from
-published transcripts and summaries rather than viewed, and several
-speakers work for companies that sell the tools they describe
-(Anthropic, OpenAI, HumanLayer, Warp, Sonar). The December 2026 update relies in addition on vendor announcements (Anthropic, AWS) whose figures have not been independently reproduced. The empirical studies in Section 2.2
-cover specific populations (experienced open-source maintainers, survey
-respondents, small Python files) and may not generalise to other
-settings. Unlike theoretical reviews restricted to peer-reviewed empirical studies (Sporsem et al., 2026), most sources here are grey literature, so the findings are closer to a map of claims than to a synthesis of evidence. Coverage of contexts limits external validity further. The user story literature is concentrated on business software in Europe and North America, with South America, Africa, and much of Asia under-represented (Sporsem et al., 2026). The evidence here has the same skew. Replications in under-represented settings, Brazil among them, would test whether the hypotheses travel.</p>
+of the Manifesto in Table <a href="#tab:manifesto"
+data-reference-type="ref" data-reference="tab:manifesto">16</a> are the
+author’s interpretation, not its signatories’. The talks in Section 2.5
+are expert opinion, read from published transcripts and summaries rather
+than viewed, and several speakers work for companies that sell the tools
+they describe (Anthropic, OpenAI, HumanLayer, Warp, Sonar). The December
+2026 update relies in addition on vendor announcements (Anthropic, AWS)
+whose figures have not been independently reproduced. The second
+December update relies on preprints that have not been peer reviewed,
+several of which use LLMs as judges, and, for one conference, on
+unofficial notes written with AI from live captions; the latter are used
+only in Appendix <a href="#app:dec2026b">B</a> and marked there. The empirical
+studies in Section 2.2 cover specific populations (experienced
+open-source maintainers, survey respondents, small Python files) and may
+not generalise to other settings. Unlike theoretical reviews restricted
+to peer-reviewed empirical studies (Sporsem et al., 2026), most sources
+here are grey literature, so the findings are closer to a map of claims
+than to a synthesis of evidence. Coverage of contexts limits external
+validity further. The user story literature is concentrated on business
+software in Europe and North America, with South America, Africa, and
+much of Asia under-represented (Sporsem et al., 2026). The evidence here
+has the same skew. Replications in under-represented settings, Brazil
+among them, would test whether the hypotheses travel.</p>
 <p><strong>Temporal validity.</strong> The field moves quickly. Tessl
 repositioned itself in January 2026, AI-DLC reorganised its folder
 structure between versions, and EGM was open-sourced weeks before this
@@ -3338,7 +3685,7 @@ that was not available when the review was done. Conclusions tied to specific to
 the comparison framework and the hypotheses are intended to outlast
 them. To keep the review current
 without rewriting it, changes in the field are recorded as dated monthly
-updates (Appendix <a href="#app:dec2026">A</a>) that say which sections and
+updates (Appendices <a href="#app:dec2026">A</a> and <a href="#app:dec2026b">B</a>) that say which sections and
 hypotheses each change affects.</p>
 <p><strong>Conclusion validity.</strong> No part of the Bounded
 Delegation model has been evaluated empirically. Sections 7 and 8 are
@@ -3385,7 +3732,10 @@ the agent’s environment, turn corrections into checks rather than
 instructions, and review evidence (recordings, statecharts, proofs) more
 than diffs. Machine-checked proofs extend what the evidence bound can
 hold, but they make the intent bound more important, not less: a proof
-is only as good as the property a person chose to prove.</p>
+is only as good as the property a person chose to prove. The first
+studies of specifications and tests written with agents add a warning
+about both bounds: intent decays when nothing links it to evidence, and
+evidence written by the builder leaves gaps the builder cannot see.</p>
 <p>None of this has been tested. The contribution of this paper is a
 framework for comparison, a hypothesis precise enough to be wrong, and
 an agenda for finding out. Naur’s thesis still stands behind it: what
@@ -3457,6 +3807,46 @@ Request Acceptance. <em>MSR 2026</em>.</a></p></li>
 href="https://www.anthropic.com/research/AI-assistance-coding-skills">Shen,
 J. H., &amp; Tamkin, A. (2026). <em>How AI Impacts Skill Formation</em>.
 arXiv:2601.20245.</a></p></li>
+<li><p><a href="https://arxiv.org/abs/2608.25202">Agarwal, S., Singhal,
+A., Macvean, A., Vasilescu, B., &amp; Breaux, T. (2026). <em>Spec-Driven
+Development as Prescribed and as Practiced</em>.
+arXiv:2608.25202.</a></p></li>
+<li><p><a href="https://fion.ac/jellyfish.pdf">Chen, F., &amp; Stratton,
+J. (2026). <em>Artificial Intelligence in the Firm: Bottlenecks in
+Software Production</em>. Working paper, Harvard University, version of
+December 16.</a></p></li>
+<li><p><a href="https://arxiv.org/abs/2612.36092">Chen, Z., Zhu, D.,
+&amp; Zheng, L. N. (2026). <em>Who Is Watching Now, LLM or Human? How
+People Supervise AI Agents Once Approval Is Automated</em>.
+arXiv:2612.36092.</a></p></li>
+<li><p><a href="https://arxiv.org/abs/2612.15607">Jansen, R. H.,
+Kellerman, S., Owens, B., Siggers, A., &amp; McFadden, K. (2026).
+<em>Rebuilding an Enterprise Software Development Lifecycle Around
+Coding Agents</em>. arXiv:2612.15607.</a></p></li>
+<li><p><a href="https://arxiv.org/abs/2612.04234">Lee, D. L., Dai, J.,
+Wijaya, I., &amp; Li, F. (2026). Locally Correct, Globally Wrong: The
+Defects Humans Had to Catch in an Agent-Built System. <em>APSEC
+2026</em>, poster track. arXiv:2612.04234.</a></p></li>
+<li><p><a href="https://arxiv.org/abs/2612.12229">Ling, Z., Lin, D.,
+Patel, P., Davies, S., &amp; Payne, S. (2026). <em>Coding Agents (Don’t)
+Adhere to Process Requirements</em>. arXiv:2612.12229.</a></p></li>
+<li><p><a href="https://arxiv.org/abs/2612.33345">Lyu, Z., Xu, C., Ji,
+Z., Chen, S., &amp; Wang, L. (2026). <em>Same Code, Different Behavior:
+A Controlled Mutation Study of Code-Documentation Inconsistency in
+Coding Agents</em>. arXiv:2612.33345.</a></p></li>
+<li><p><a href="https://arxiv.org/abs/2612.40537">Mehboob, S., &amp;
+Noller, Y. (2026). <em>Spec Decay in OpenSpec: An Empirical Study of
+Spec-Code Contradictions</em>. arXiv:2612.40537.</a></p></li>
+<li><p><a href="https://arxiv.org/abs/2612.22284">Pinto, G. (2026).
+<em>Do AI-Generated Tests Verify Anything?</em>
+arXiv:2612.22284.</a></p></li>
+<li><p><a href="https://arxiv.org/abs/2612.33355">Sheikh, R. (2026).
+<em>Same Stale Fact, Different Carrier: Where Outdated Repository
+Context Misleads Coding Agents</em>. arXiv:2612.33355.</a></p></li>
+<li><p><a href="https://arxiv.org/abs/2610.28667">Sion, S. I., &amp;
+April, A. (2026). <em>Who Verifies the Builder? Toward Independent
+Assurance for Agent-Produced Software</em>.
+arXiv:2610.28667.</a></p></li>
 <li><p><a
 href="https://stackoverflow.blog/2025/12/29/developers-remain-willing-but-reluctant-to-use-ai-the-2025-developer-survey-results-are-here/">Stack
 Overflow (2025). <em>2025 Developer Survey</em> results.</a></p></li>
@@ -3651,9 +4041,55 @@ Journal 264.</a></p></li>
 <li><p>Neves, M. B. (2009). <em>Fundamentos para a extração automática
 de passos para codificação a partir da descrição da arquitetura do
 software e padrões</em>. Specialisation monograph, DCC/UFMG.</p></li>
+<li><p><a
+href="https://ai.engineer/code/2026/talks/online-dmitry-maintenance">Buykin,
+D. (2026). <em>Agents Made Code Free. Maintaining It Didn’t Get
+Cheaper</em>. AI Engineer CODE, November 12. Transcript.</a></p></li>
+<li><p><a
+href="https://ai.engineer/code/2026/talks/online-uber-merging">Dwivedi,
+P., &amp; Akella, M. (2026). <em>Green Pull Requests Can Still Break the
+Trunk</em>. AI Engineer CODE, November 12. Transcript.</a></p></li>
+<li><p><a
+href="https://ai.engineer/code/2026/talks/dexter-horthy">Horthy, D.
+(2026). <em>A Software Factory Needs Pressure in Both Directions</em>.
+AI Engineer CODE, November 12. Transcript.</a></p></li>
+<li><p><a
+href="https://ai.engineer/code/2026/talks/online-robinhood-review">Joshi,
+C. (2026). <em>Who Reviews the Bots?</em> AI Engineer CODE, November 12.
+Transcript.</a></p></li>
+<li><p><a
+href="https://ai.engineer/code/2026/talks/online-aws-specification-analyzer">Kotyal,
+R. (2026). <em>Specs Have Bugs Too</em>. AI Engineer CODE, November 11.
+Transcript.</a></p></li>
+<li><p><a
+href="https://newsletter.pragmaticengineer.com/p/what-is-happening-with-code-reviews">Orosz,
+G. (2026). <em>What is happening with code reviews?</em> The Pragmatic
+Engineer, September 8.</a></p></li>
+<li><p><a href="https://ai.engineer/code/2026/talks/steve-yegge">Yegge,
+S. (2026). <em>Software Factories: Escape from Trash Mountain</em>. AI
+Engineer CODE, November 11. Transcript.</a></p></li>
+<li><p><a
+href="https://newsletter.pragmaticengineer.com/p/how-anthropic-builds-software-in">Lesse,
+K., &amp; Orosz, G. (2026). <em>How Anthropic builds software in
+2026</em>. The Pragmatic Engineer podcast, November 25.</a></p></li>
+<li><p><a href="https://ai.engineer/code/2026/talks/zach-lloyd">Lloyd,
+Z. (2026). <em>Software Engineering Is Becoming Factory
+Engineering</em>. AI Engineer CODE, November 12.
+Transcript.</a></p></li>
+<li><p><a
+href="https://ai.engineer/talks/VrpEyglYgeU-in-land-ai-agents-verifiers-are-king">Shaukat,
+T. (2026). <em>In the Land of AI Agents, the Verifiers Are King</em>. AI
+Engineer World’s Fair.</a></p></li>
+<li><p><a href="https://ai.engineer/code/2026/talks/lauren-tan">Tan, L.
+(2026). <em>All Code Is Slop (Except Mine)</em>. AI Engineer CODE,
+November 11. Transcript;</a> <a
+href="https://www.youtube.com/watch?v=O_zcc6Xl12g">recording</a>.
+Secondary readings: <a
+href="https://aliirz.com/the-factory-comes-after-the-loop">Raza</a>; <a
+href="https://paulkuo.tw/en/articles/agent-mistakes-into-checks/">Kuo</a>.</p></li>
 </ul>
 <p><strong>Formal verification and vendor announcements (December 2026
-update)</strong></p>
+updates)</strong></p>
 <ul>
 <li><p><a
 href="https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates">Amazon
@@ -3667,6 +4103,29 @@ software verification feasible at a much larger scale</em>, October
 22.</a> Commentary: <a
 href="https://www.youtube.com/watch?v=bQCBfcZZj0Y"><em>Proofs Are the
 Biggest Upgrade to Claude Code Yet</em></a> (video).</p></li>
+<li><p><a href="https://arxiv.org/abs/2510.05441">Charalambous, Y.,
+Coelho, C. N., Jr., Lamb, L., &amp; Cordeiro, L. C. (2025). UnitTenX:
+Generating Tests for Legacy Packages with AI Agents Powered by Formal
+Verification. <em>GeCoIn 2025, Generative Code Intelligence Workshop at
+ECAI 2025</em>. arXiv:2510.05441.</a></p></li>
+<li><p><a href="https://arxiv.org/abs/2612.26424">Chaudhuri, S., et al.
+(2026). <em>Formally Verifying Signal’s Security at the Machine-Code
+Level</em>. arXiv:2612.26424.</a></p></li>
+<li><p><a
+href="https://www.airealizedsummit.com/podcast/securing-multi-agent-systems">Coelho,
+C., Jr. (2025). Interview on securing multi-agent systems and pairing
+formal proof engines with LLMs. AI Realized podcast.
+Transcript.</a></p></li>
+<li><p><a href="https://arxiv.org/abs/2506.23408">Coelho, C., Jr., Li,
+Y., &amp; Tee, P. (2025). <em>Do LLMs Dream of Discrete Algorithms?</em>
+arXiv:2506.23408.</a></p></li>
+<li><p><a href="https://arxiv.org/abs/2612.15219">He, Y., Zhao, Y.,
+&amp; Chen, H. (2026). <em>Diffo: Differential Auditing of
+Formalizations of Code</em>. arXiv:2612.15219.</a></p></li>
+<li><p><a href="https://arxiv.org/abs/2610.32053">Wang, W., Chen, S.,
+Sun, Z., &amp; Feng, S. (2026). <em>Are LLM-Generated Formal
+Specifications Faithful to Their Requirements?</em>
+arXiv:2610.32053.</a></p></li>
 </ul>
 <h4 class="ref-cat">Requirements engineering and boundary objects</h4>
 <ul>
@@ -3766,7 +4225,7 @@ vendor claims are marked as such, and nothing here changes the status of
 H0–H6, which remain untested. Changes that alter the argument have also
 been written into the sections they affect.</p>
 <div class="table-wrap"><table>
-<caption>December 2026 update: what changed and where it
+<caption>Table 20. December 2026 update: what changed and where it
 bears.</caption>
 <colgroup>
 <col />
@@ -3877,6 +4336,227 @@ Akella, Uber), “Choose the project you can verify” (Sumner, Anthropic),
 software factory needs pressure in both directions” (Horthy). The next
 update will read their transcripts and record whether any of them
 reports a comparison that bears on H1 or H2.</p>
+<h1 class="unnumbered" id="app:dec2026b">Appendix B. Monthly field update: December 2 to 26, 2026</h1>
+<p>This appendix continues Appendix <a href="#app:dec2026">A</a> under the
+same rules and closes the reading list it left open. It covers December
+2 to 26, 2026, and adds a few studies from October and November that the
+first update missed. The search used arXiv listings, conference
+transcripts, newsletters, Hacker News, and LinkedIn. H0–H6 remain
+untested.</p>
+<div class="table-wrap"><table>
+<caption>Table 21. Second December 2026 update: what changed and where it
+bears.</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr>
+<th><strong>Event and source</strong></th>
+<th><strong>What was reported</strong></th>
+<th><strong>Type</strong></th>
+<th><strong>Bears on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sion and April (Oct 16)</td>
+<td>A verifier with a fresh context detected
+more seeded faults than the builder’s own tests; a different provider
+did not help</td>
+<td>Preprint, pre-registered</td>
+<td>H3; Section 7.2</td>
+</tr>
+<tr>
+<td>Mehboob and Noller (Dec 24)</td>
+<td>Spec decay measured in 257 OpenSpec
+repositories</td>
+<td>Preprint</td>
+<td>H5; Decision 12</td>
+</tr>
+<tr>
+<td>Agarwal et al. (rev. Nov 16)</td>
+<td>How practitioners use, read, and abandon
+specifications</td>
+<td>Preprint</td>
+<td>H2, H5; Section 4.1</td>
+</tr>
+<tr>
+<td>Lee et al. (Dec 2)</td>
+<td>95 defects in an agent-built system; tests
+caught 6</td>
+<td>Poster</td>
+<td>H1; layer 7</td>
+</tr>
+<tr>
+<td>Pinto (Dec 14)</td>
+<td>Agent-written tests that execute code but
+verify little</td>
+<td>Preprint</td>
+<td>Layer 7</td>
+</tr>
+<tr>
+<td>Chen and Stratton (Dec 16 version)</td>
+<td>More code, little more finished work,
+longer review, in 655 firms</td>
+<td>Working paper</td>
+<td>H6; Decision 8</td>
+</tr>
+<tr>
+<td>Chen, Zhu, and Zheng (Dec 22)</td>
+<td>Real Claude Code sessions: when developers
+typed a reason for refusing a request, 64% redirected the work, and 88%
+of those texts stated a requirement not given before</td>
+<td>Preprint</td>
+<td>Intent bound; H6</td>
+</tr>
+<tr>
+<td>Ling et al. (Dec 8); Sheikh (Dec 20); Lyu
+et al. (Dec 20)</td>
+<td>Agents follow about half or less of
+written process rules; stale or inconsistent text misleads them, often
+silently</td>
+<td>Preprints</td>
+<td>Sections 7.6 and 7.7</td>
+</tr>
+<tr>
+<td>Chaudhuri et al., Google DeepMind (Dec
+16)</td>
+<td>Machine-code security proofs for Signal’s
+library: about 4 million lines of proof over about 15,000 lines of
+vetted specification</td>
+<td>Vendor research</td>
+<td>Layer 7</td>
+</tr>
+<tr>
+<td>He et al. (Dec 9); Wang et al. (Oct
+23)</td>
+<td>Proved models that differ from the
+program; formal specifications that follow the code’s errors</td>
+<td>Preprints</td>
+<td>Layer 7; H3</td>
+</tr>
+<tr>
+<td><a
+href="https://github.com/google/anneal">Anneal</a>, Google (discussed
+Dec 9)</td>
+<td>Verifier for Rust that reports what is
+proven, what is assumed, and what is not correct; alpha quality</td>
+<td>Vendor tool</td>
+<td>Layer 7</td>
+</tr>
+<tr>
+<td>Charalambous, Coelho, et al. (2025)</td>
+<td>A model checker finds the paths, an LLM
+writes the tests</td>
+<td>Workshop paper</td>
+<td>Section 7.2</td>
+</tr>
+<tr>
+<td><a
+href="https://arxiv.org/abs/2612.17494">Mehta et al.</a>, Roblox (Dec
+9)</td>
+<td>AI review of more than 400,000 pull
+requests; correctness judged separately from the reach of a failure;
+more than 15,000 merged autonomously</td>
+<td>Vendor experience</td>
+<td>H1; Decision 8</td>
+</tr>
+<tr>
+<td>AI Engineer Sydney (Dec 7–8)</td>
+<td>Practice reports, read from <a
+href="https://ai-eng-conference-notes.pages.dev/2026/sydney/">unofficial
+AI-assisted notes</a>; see below</td>
+<td>Practitioner, second-hand</td>
+<td>H1, H2, H3</td>
+</tr>
+<tr>
+<td>OpenSpec 2.3–2.4; BMAD 7.2–7.3</td>
+<td>Lifecycle actions and shared presets;
+requirement tracing and a single developer agent</td>
+<td>Release notes</td>
+<td>Sections 4.1 and 4.2</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="the-seven-talks-left-open.">The seven talks left open.</h4>
+<p>The first update asked whether any of seven talks reported a
+comparison that bears on H1 or H2. None did. Four are now in Section 2.5
+(Kotyal, Joshi, Dwivedi and Akella, Horthy), and Yegge is cited in
+Section 7.7. <a
+href="https://ai.engineer/code/2026/talks/jarred-sumner">Sumner</a>
+(Anthropic) argues for choosing projects that already have an
+independent oracle, such as tests that predate the implementation. <a
+href="https://ai.engineer/code/2026/talks/online-stephen-cassandra">Chin
+and Chin</a> compute which checks ran against which version before an
+agent writes the pull request, so that its description rests on
+facts.</p>
+<h4 id="reports-from-sydney.">Reports from Sydney.</h4>
+<p>These come from notes that an AI agent wrote from live captions, so
+names and numbers may be wrong. Three reports are close to the model. <a
+href="https://ai-eng-conference-notes.pages.dev/2026/sydney/deloitte-test-strategy-assumes-humans/">Simpson
+and McDonnell</a> (Deloitte) describe a project with no hand-written
+code in which 7,137 tests did not prevent 1,258 fix commits; their
+remedy is a check written from owned rules by an agent with a fresh
+context, reviewed by a person, and not editable by the coding agent.
+They cite Sion and April, so this is not an independent confirmation. <a
+href="https://ai-eng-conference-notes.pages.dev/2026/sydney/mark-johnson-software-factories-v-model/">Johnson</a>
+(Cardiobase) maps agent work onto the systems engineering V-model and
+reports that only 6 of 68 tickets passed independent verification at the
+first attempt. <a
+href="https://ai-eng-conference-notes.pages.dev/2026/sydney/doug-rathbone-patrick-collins-secure-software-factory/">Rathbone
+and Collins</a> report that review time at Dovetail fell by 70% after
+changes were tiered by risk. A fourth disagrees with keeping proofs
+beside the code: <a
+href="https://ai-eng-conference-notes.pages.dev/2026/sydney/dario-hamidi-formal-methods-that-work/">Hamidi</a>
+(Amp) argues that a separate formal model drifts, and prefers executable
+statecharts tested in a simulator.</p>
+<h4 id="community-discussion.">Community discussion.</h4>
+<p>Public discussion was mostly opinion, and is recorded only as a
+signal of what practitioners worry about. On Hacker News, one thread
+asked <a href="https://news.ycombinator.com/item?id=50780860">whether
+pull requests are still the right way to review AI-written code</a>,
+with answers from replacing review by end-to-end tests to refusing code
+its submitter does not understand. Another asked <a
+href="https://news.ycombinator.com/item?id=51028081">how developers stay
+sane with agentic coding</a>; its author could not recall the previous
+day’s work, a plain description of cognitive debt. LinkedIn could be
+searched only in part, since most posts need a login. The posts found
+repeated themes already covered, and none dated to December was specific
+enough to cite.</p>
+<h4 id="what-the-month-adds.-1">What the month adds.</h4>
+<p>First, evidence that context isolation helps when tests are written,
+which is the closest evidence to H3 that this review has found. Second, a measured rate
+of decay between scenarios and tests, which turns the feedback ring from
+advice into something that can be counted (Decision 12). Third, a
+clearer account of what formal methods can contribute: whole proofs for
+stable, critical libraries, and solvers as search engines for agents in
+ordinary and legacy code.</p>
+<h4 id="what-the-month-puts-under-strain.-1">What the month puts under
+strain.</h4>
+<p>Four results pull against the model. In Sion and April’s study the
+builder’s code was correct every time, so independent verification found
+gaps in the evidence, not bugs in the product; whether that is worth its
+cost on ordinary work is open. Agarwal et al. report that most tool
+users read specifications only in part, which weakens any model that
+relies on people reading intent. Chen, Zhu, and Zheng find that refusing
+an action is often the moment a requirement is first stated; a process
+that concentrates human decisions at a few gates, as this one does, may
+lose requirements that surface only during the work. And Lee et al. cut
+both ways on H1: only 14 of 95 defects were found by reading, but the
+two largest groups concerned consistency across the whole system, which
+scenarios written for a single increment may miss.</p>
+<h4 id="signals-to-follow-in-january-2027.-1">Signals to follow in
+January 2027.</h4>
+<p>Whether Sion and April’s result holds on repository-scale work with
+natural faults; the full study announced by <a
+href="https://arxiv.org/abs/2612.34508">Zhang et al.</a> on whether
+human gatekeeping of agent pull requests is substantive or nominal;
+whether any specification kit adds an enforced link between scenarios
+and tests; and whether solver-guided test generation is evaluated beyond
+a single codebase.</p>
 
     <hr style="border:none;border-top:1px solid var(--border);margin:44px 0;">
     <footer>

@@ -235,7 +235,19 @@ The paper now carries a dated monthly update. The main items for December:
 - **Software factories.** At [AI Engineer CODE](https://ai.engineer/code/2026/talks/zach-lloyd), Warp's Zach Lloyd described the software factory as code: declared agents, recorded sessions, and evaluations that score agents' work and feed improvements back into the setup. The feedback loop now reaches the agents themselves.
 - **Shared, self-learning agents.** AWS's new shared Kiro Crew turns one developer's corrections into skills for the whole team. That spreads learning, but as prose. Without Tan's ordering, instruction files grow with every correction, and one person's preference becomes everyone's rule.
 
-## 9. Conclusion: The Scarce Resource Is Human Attention
+## 9. Late December 2026: Fresh Eyes, Decaying Specs, and Formal Engines
+
+A second update this month adds early research, mostly preprints that have not been peer reviewed:
+
+- **Fresh eyes write better tests.** In a [pre-registered experiment](https://arxiv.org/abs/2610.28667), Sion and April had one agent build three small services and compared its own tests with those of a verifier that had not seen its reasoning. The fresh verifier's tests caught 95% of seeded faults, against 85%. Switching to another AI provider added nothing; the fresh context did the work. The builder's code was correct throughout, so the gain was in the evidence, not in the product.
+- **Specifications decay.** A [study of 257 OpenSpec repositories](https://arxiv.org/abs/2612.40537) found that about one in ten scenarios whose linked test was later edited was judged to contradict it, and roughly 70% of those were never updated. The judges were LLMs, and a manual check confirmed only about 61%, so read it as a signal. The remedy is simple: tie each scenario to its tests, and change both in the same commit.
+- **More code, little more finished work.** In a [Harvard working paper](https://fion.ac/jellyfish.pdf) covering 655 firms, agents raised lines of code by 44% and resolved issues by about 14%, while the time from review to merge grew by 56%. The bottleneck is human attention.
+- **Formal engines as partners.** Claudionor Coelho Jr. [argues](https://www.airealizedsummit.com/podcast/securing-multi-agent-systems) that finding a bug is a search problem LLMs cannot solve in general, so a formal engine should do the search and the model should do the writing. [UnitTenX](https://arxiv.org/abs/2510.05441), which he co-authored, does this for legacy C code: a model checker finds the conditions that reach a path or a crash, and an LLM turns them into unit tests. It has been evaluated on one codebase only. Such tests record what the system does, not what it should do; a person must still confirm the intent.
+- **Proofs grow, and so does the caution.** Google DeepMind [verified the compiled code of Signal's protocol library](https://arxiv.org/abs/2612.26424), with about 4 million lines of machine-checked proof resting on about 15,000 lines of specification vetted by people. But [another study](https://arxiv.org/abs/2610.32053) shows that when an LLM derives a formal specification from faulty code, the specification can follow the fault and still pass.
+
+None of this tests the Bounded Delegation hypothesis as a whole. It does sharpen the advice: let someone other than the builder write the evidence, and never let intent and evidence change apart.
+
+## 10. Conclusion: The Scarce Resource Is Human Attention
 
 The role of the software engineer is not vanishing; it is shifting decisively upstream and downstream:
 

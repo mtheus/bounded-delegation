@@ -34,7 +34,7 @@ Verification, not generation, is the bottleneck now. This repo holds two things:
 ├── CLAUDE.md              imports AGENTS.md for Claude Code
 ├── paper/
 │   ├── main.tex             the full academic paper — the canonical source
-│   ├── main.pdf             compiled PDF (builds cleanly, 46 pages)
+│   ├── main.pdf             compiled PDF (builds cleanly, 53 pages)
 │   └── README.md            build instructions
 └── LICENSE                  CC0 1.0 (public domain)
 ```
