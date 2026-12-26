@@ -18,6 +18,9 @@ Verification, not generation, is the bottleneck now. This repo holds two things:
   agenda, and a contrast with the software engineering canon (Brooks, Sommerville, Parnas,
   Naur, the Agile Manifesto).
 
+The paper is a **living article**: an AI agent scans new sources and drafts each version by the
+procedure in Section 3.5, and the author supervises and approves what is published.
+
 - 🌐 **Read the blog post:** <https://mtheus.github.io/bounded-delegation/>
 - 📖 **Read the full paper:** <https://mtheus.github.io/bounded-delegation/article.html> · [PDF](./paper/main.pdf)
 - 💼 **Author:** [linkedin.com/in/matheusbn](https://www.linkedin.com/in/matheusbn/)
@@ -34,7 +37,7 @@ Verification, not generation, is the bottleneck now. This repo holds two things:
 ├── CLAUDE.md              imports AGENTS.md for Claude Code
 ├── paper/
 │   ├── main.tex             the full academic paper — the canonical source
-│   ├── main.pdf             compiled PDF (builds cleanly, 58 pages)
+│   ├── main.pdf             compiled PDF (builds cleanly, 59 pages)
 │   └── README.md            build instructions
 └── LICENSE                  CC0 1.0 (public domain)
 ```

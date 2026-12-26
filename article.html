@@ -216,7 +216,7 @@ approaches (snapshot: November 2026, with two dated updates in December
 verification, drift control, and the three debts of Storey’s model. We
 interpret the results through boundary object theory (Star and
 Griesemer, 1989; Carlile, 2002), building on a recent theoretical review
-of user stories (Sporsem et al., 2026).</p>
+of user stories (Sporsem et al., 2026). This is a living article: an AI agent scans new sources and drafts each version by a stated procedure, and the author supervises and approves it (Section 3.5).</p>
 <p><strong>Results.</strong> No reviewed technique combines an explicit,
 checkable architecture model with a development cycle for agents; none
 measures cognitive debt; and verification splits into two disconnected
@@ -688,8 +688,9 @@ before code was merged</td>
 <td style="text-align: left;">On a later 30-minute maintenance task
 without AI, 77% of unrestricted users failed against 39% of those who
 had to explain; both had produced equally functional code</td>
-<td style="text-align: left;">Novices only; explanations judged by an
-LLM; single author; preprint</td>
+<td style="text-align: left;">Novices only; explanations judged by an LLM; the gate group spent
+about twice as long working on the code, and the gate asked about the
+mechanism that later failed; single author; preprint</td>
 </tr>
 <tr class="odd">
 <td>Shaw and Nave (2026)</td>
@@ -1429,6 +1430,44 @@ intent debt (Section 2.1).</p></li>
 </ol>
 <p>Assessments on criteria 7–9 are the author’s qualitative judgement,
 based on the documented behaviour of each technique.</p>
+<h2 id="a-living-article-how-new-versions-are-produced">A living
+article: how new versions are produced</h2>
+<p>This article is updated continuously. It borrows the idea of a living
+review, one that is revised as new evidence appears (Elliott et al.,
+2017), but it is not a living <em>systematic</em> review, for the
+reasons given in Section 3.1. Each version is produced by an AI agent
+under the author’s supervision, in six steps:</p>
+<ol>
+<li><p><strong>Start.</strong> The author starts an update, normally
+once a month, and may set a focus. The agent begins from the signals
+listed at the end of the latest appendix.</p></li>
+<li><p><strong>Scan.</strong> The agent searches preprint listings,
+conference transcripts, release notes of the reviewed techniques,
+newsletters, and community discussion. It also searches for studies that
+would contradict or anticipate the paper’s own claims.</p></li>
+<li><p><strong>Select.</strong> A source enters if it meets the criteria
+of Section 3.2 or bears on a hypothesis, and if it changes, supports, or
+strains the argument. Its type and main limitation are
+recorded.</p></li>
+<li><p><strong>Draft.</strong> The agent writes a dated appendix and
+revises the sections affected. No update may present a hypothesis as
+confirmed without a study that tests it.</p></li>
+<li><p><strong>Check.</strong> Links, quotations, and figures are
+compared with their sources, and the versions of the paper are compared
+with one another.</p></li>
+<li><p><strong>Gate.</strong> The author reads the changes, explains or
+questions them, and decides what is published. Every version remains in
+the public repository history.</p></li>
+</ol>
+<p>The procedure follows the model of Section 7 on a small scale: the
+author owns the question and the decision, and the agent does the work
+between them. This is an illustration, not evidence for the model. It
+also carries the model’s risks. The agent that drafts also does most of
+the checking, so the check is not independent; an author who approves
+without reading would accumulate the debt this paper describes; and
+frequent updates can favour what is new over what is sound. The
+procedure was written down on December 26, 2026, after the first two
+updates, which followed it only in part.</p>
 <h1 id="results-i-the-approaches">Results I: the approaches</h1>
 <p>For each approach we describe how it works and where it stores
 knowledge, then state its strengths and weaknesses.</p>
@@ -2430,32 +2469,35 @@ The review faults the market for not measuring cognitive debt (Finding
 claim about it, yet none of the first six hypotheses tested it. The idea
 is not new, since explanation gates have been tried with novices
 (Sankaranarayanan, 2026); what is untested is whether the effect holds
-for experienced developers, in systems they maintain, and after weeks.
-The omission mattered because H1 and H7 can pull apart. Reading less
-implementation may leave defect detection intact and still erode the
-understanding that people need for the next incident or redesign. If H1
-holds and H7 fails, the model trades a visible debt for an invisible one
-and should not be adopted in its present form.</p>
+for people who do not read the code, for experienced developers, in
+systems they maintain, and after weeks. The omission mattered because H1
+and H7 can pull apart. Reading less implementation may leave defect
+detection intact and still erode the understanding that people need for
+the next incident or redesign. If H1 holds and H7 fails, the model
+trades a visible debt for an invisible one and should not be adopted in
+its present form.</p>
 <p>The evidential basis is uneven, and we state it plainly. By the
 threshold Sporsem et al. (2026) apply, at least three distinct empirical
 sources per proposition, none of the seven qualifies yet. H1, H5, and H6
 draw on at least one peer-reviewed or large-survey source (DORA;
 Lehman), while H2, H3, and H4 rest mainly on practitioner reports and on
-this review’s own findings. H7 has the most direct support of the seven,
-one experiment in which an explanation gate halved failures on a later
-task (Sankaranarayanan, 2026). It tested novices, on the same day, with
-a language model judging the explanations, and it had no group that
-reviewed the implementation instead; its author notes that for experts
-the gate may be pure overhead. Studies from late 2026 add first evidence
-near three of the others, all in preprints. Sion and April (2026)
-support the principle behind H3, that a fresh context verifies better
-than the author’s, but they measured faults found by tests, not
-clarifications or rework. Mehboob and Noller (2026) document the
-staleness H5 predicts without feedback, but not that feedback slows it.
-Lee et al. (2026) found far more defects by running the system than by
-reading, which is compatible with H1 but compares no reviewers. All
-seven are therefore conjectures to be tested, not propositions
-synthesised from evidence.</p>
+this review’s own findings. H7 has one experiment near it, in which an
+explanation gate halved failures on a later task (Sankaranarayanan,
+2026), but it tests a different claim. Its participants were novices who
+explained the generated code itself, while H7 concerns people who
+explain a change without reading its implementation. They were tested
+the same day, those at the gate spent about twice as long working on the
+code, and the gate asked about state updates, the mechanism that was
+then broken. The author also notes that for experts the gate may be pure
+overhead. Studies from late 2026 add first evidence near three of the
+others, all in preprints. Sion and April (2026) support the principle
+behind H3, that a fresh context verifies better than the author’s, but
+they measured faults found by tests, not clarifications or rework.
+Mehboob and Noller (2026) document the staleness H5 predicts without
+feedback, but not that feedback slows it. Lee et al. (2026) found far
+more defects by running the system than by reading, which is compatible
+with H1 but compares no reviewers. All seven are therefore conjectures
+to be tested, not propositions synthesised from evidence.</p>
 <h2 id="seven-knowledge-layers">Seven knowledge layers</h2>
 <p>The model organises knowledge in seven layers. Layers 1–3 form the
 <em>intent bound</em>; layer 7 is the <em>evidence bound</em>; layers
@@ -4550,6 +4592,9 @@ e2166.</p></li>
 </ul>
 <h4 class="ref-cat">Method and foundations</h4>
 <ul>
+<li><p>Elliott, J. H., Synnot, A., Turner, T., et al. (2017). Living
+systematic review: 1. Introduction—the why, what, when, and how.
+<em>Journal of Clinical Epidemiology</em>, 91, 23–30.</p></li>
 <li><p>Garousi, V., Felderer, M., &amp; Mäntylä, M. V. (2019).
 Guidelines for including grey literature and conducting multivocal
 literature reviews in software engineering. <em>Information and Software

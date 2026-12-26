@@ -17,6 +17,12 @@ Every claim beyond the review is a **conjecture to be tested**, not a finding. K
 framing in any text you write: hedge new claims, state the evidence type (peer-reviewed,
 vendor, practitioner), and mark untested proposals as hypotheses.
 
+## Updates
+
+The paper is a living article. Follow the six steps of Section 3.5 of `main.tex` for every update,
+including the search for work that contradicts or anticipates the paper. The last step is a gate:
+show the author the changes and publish only after approval, or the text of Section 3.5 is false.
+
 ## Source of truth
 
 `paper/main.tex` is canonical. Every other copy is derived from it:

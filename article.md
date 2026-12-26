@@ -1,7 +1,7 @@
 # Why AI Coding Agents Are Breaking Software Engineering (And What to Do About It)
 
 **Matheus Bastos Neves** · Independent Researcher
-[linkedin.com/in/matheusbn](https://www.linkedin.com/in/matheusbn/) · November 2026 · updated December 2026
+[linkedin.com/in/matheusbn](https://www.linkedin.com/in/matheusbn/) · November 2026 · updated December 2026 · living article
 
 ## 1. Introduction: The AI Productivity Trap
 
@@ -242,7 +242,7 @@ A second update this month adds early research, mostly preprints that have not b
 - **More code, little more finished work.** In a [Harvard working paper](https://fion.ac/jellyfish.pdf) covering 655 firms, agents raised lines of code by 44% and resolved issues by about 14%, while the time from review to merge grew by 56%. The bottleneck is human attention.
 - **Formal engines as partners.** Claudionor Coelho Jr. [argues](https://www.airealizedsummit.com/podcast/securing-multi-agent-systems) that finding a bug is a search problem LLMs cannot solve in general, so a formal engine should do the search and the model should do the writing. [UnitTenX](https://arxiv.org/abs/2510.05441), which he co-authored, does this for legacy C code, and has been evaluated on one codebase only. In an [October panel](https://airealizednow.substack.com/p/visibility-is-not-verification-what) he extended the point to controlling agents: a probabilistic system follows a rule most of the time, and the errors that remain are where deterministic enforcement belongs. He is building a company in this area, so the position is also a commercial one.
 - **A checker finds cases; people judge them.** Nil Mamano [reports](https://nilmamano.com/blog/isomux-formal-verification) that 26 formal models of one server exposed 99 unhandled edge cases. 83 were fixed; the rest turned out to be intended behaviour. One model had also drifted from the code in eight places.
-- **Explaining code protects understanding.** In an [experiment with 78 novices](https://arxiv.org/abs/2602.20206), 77% of those who used AI freely failed a later maintenance task without it, against 39% of those who had to explain the generated code before accepting it. Whether this holds for experienced developers, and after weeks, is unknown.
+- **Explaining code protects understanding.** In an [experiment with 78 novices](https://arxiv.org/abs/2602.20206), 77% of those who used AI freely failed a later maintenance task without it, against 39% of those who had to explain the generated code before accepting it. They explained the code itself and spent longer on it, so this is not yet evidence for people who approve without reading code. Whether it holds for experienced developers, and after weeks, is also unknown.
 - **Proofs grow, and so does the caution.** Google DeepMind [verified the compiled code of Signal's protocol library](https://arxiv.org/abs/2612.26424), with about 4 million lines of machine-checked proof resting on about 15,000 lines of specification vetted by people. But [another study](https://arxiv.org/abs/2610.32053) shows that when an LLM derives a formal specification from faulty code, the specification can follow the fault and still pass.
 
 None of this tests the Bounded Delegation hypothesis as a whole. It does sharpen the advice: let someone other than the builder write the evidence, do not let intent and evidence change apart, and ask people to explain a change, not only to approve it.
@@ -269,6 +269,8 @@ A team can start without waiting for the experiments:
 When someone on your team approves a change an agent wrote, could they explain it a month later? If you do not know, that is the first thing to find out.
 
 ---
+
+The paper behind this essay is a living article. About once a month, an AI agent scans new sources by a [stated procedure](./article.html#a-living-article-how-new-versions-are-produced) and drafts a new version; the author supervises the process and decides what is published.
 
 This essay sketches the idea. The paper contains a multivocal review of eleven agent-oriented development techniques, the Bounded Delegation model with seven falsifiable sub-hypotheses, a contrast with the software engineering canon, an evaluation agenda with rival explanations, and dated updates of the field. It is free to read online.
 
