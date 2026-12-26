@@ -23,6 +23,7 @@ procedure in Section 3.5, and the author supervises and approves what is publish
 
 - 🌐 **Read the blog post:** <https://mtheus.github.io/bounded-delegation/>
 - 📖 **Read the full paper:** <https://mtheus.github.io/bounded-delegation/article.html> · [PDF](./paper/main.pdf)
+- 📐 **Companion paper (working draft):** *Metrics as Failure Detectors: Which Lose and Which Gain Relevance When Agents Write Code* · [PDF](./drafts/metrics/metrics.pdf)
 - 💼 **Author:** [linkedin.com/in/matheusbn](https://www.linkedin.com/in/matheusbn/)
 
 ## Repository layout
@@ -39,6 +40,8 @@ procedure in Section 3.5, and the author supervises and approves what is publish
 │   ├── main.tex             the full academic paper — the canonical source
 │   ├── main.pdf             compiled PDF (builds cleanly, 59 pages)
 │   └── README.md            build instructions
+├── drafts/
+│   └── metrics/             companion paper on metrics, a working draft (metrics.tex, metrics.pdf)
 └── LICENSE                  CC0 1.0 (public domain)
 ```
 

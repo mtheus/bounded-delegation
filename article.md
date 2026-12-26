@@ -264,6 +264,8 @@ A team can start without waiting for the experiments:
 2. **Explain-Back Capacity**: conduct periodic spot-checks at human decision gates requiring approvers to explain the structural impact of a change without reading the implementation diff.
 3. **Knowledge Dispersion**: analyze commit history to ensure system context is distributed across the team rather than isolated in single individuals or machine-generated blobs.
 
+A companion draft, [*Metrics as Failure Detectors*](./drafts/metrics/metrics.pdf), asks which metrics lose and which gain relevance when agents write the code, and when a metric can safely become a target. It is a working draft: its hypothesis is untested and the text is still under review.
+
 ### A Question for Your Team
 
 When someone on your team approves a change an agent wrote, could they explain it a month later? If you do not know, that is the first thing to find out.
